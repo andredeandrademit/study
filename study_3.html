@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f5f7;--bg2:#fff;--bg3:#f1f2f4;
+  --text:#172b4d;--text2:#5e6c84;--text3:#97a0af;
+  --border:#dfe1e6;--border2:#c1c7d0;
+  --blue:#0052cc;--blue-bg:#deebff;--blue-text:#0747a6;
+  --green:#006644;--green-bg:#e3fcef;--green-text:#006644;
+  --amber:#974f0c;--amber-bg:#fff7d6;--amber-text:#974f0c;
+  --red:#bf2600;--red-bg:#ffebe6;--red-text:#bf2600;
+  --purple:#403294;--purple-bg:#eae6ff;--purple-text:#403294;
+  --stop:#de350b;--radius:4px;--radius-lg:8px;
+}
+.dark{--bg:#1d2125;--bg2:#22272b;--bg3:#282e33;--text:#c7d1db;--text2:#9fadbc;--text3:#738496;--border:#2c333a;--border2:#454f59;--blue:#579dff;--blue-bg:#1c3a6e;--blue-text:#85b8ff;--green:#4bce97;--green-bg:#164b35;--green-text:#7ee2b8;--amber:#f5cd47;--amber-bg:#533f04;--amber-text:#f8e6a0;--red:#f87168;--red-bg:#5d1f1a;--red-text:#ffd5d2;--purple:#9f8fef;--purple-bg:#352c63;--purple-text:#c0b6f2;--stop:#c9372c;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+button{cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--text);border-radius:var(--radius);padding:5px 12px;font-size:13px;transition:background .12s}
+button:hover{background:var(--bg3)}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.primary:hover{opacity:.88}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{background:var(--bg2);border:2px solid var(--border);color:var(--text);border-radius:var(--radius);padding:6px 10px;font-size:13px;font-family:inherit;width:100%;transition:border-color .12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+input:disabled{opacity:.5;cursor:not-allowed}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;font-weight:500}
+h2{font-size:15px;font-weight:600}
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(9,30,66,.12)}
+.auth-card h1{font-size:20px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.auth-card p{font-size:13px;color:var(--text2);margin-bottom:24px}
+.auth-tabs{display:flex;margin-bottom:24px;border-bottom:2px solid var(--border)}
+.auth-tab{flex:1;text-align:center;padding:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text2);border-bottom:3px solid transparent;margin-bottom:-2px}
+.auth-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-form input{border-width:1px}
+.auth-error{background:var(--red-bg);color:var(--red-text);border:1px solid var(--red-text);border-radius:var(--radius);padding:8px 12px;font-size:12px;display:none}
+.auth-error.show{display:block}
+.auth-success{background:var(--green-bg);color:var(--green-text);border:1px solid var(--green);border-radius:var(--radius);padding:8px 12px;font-size:12px;display:none}
+.auth-success.show{display:block}
+.app{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.app.visible{display:flex}
+.topbar{display:flex;align-items:center;gap:8px;padding:0 12px;height:48px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.topbar h1{font-size:14px;font-weight:700;color:var(--blue)}
+.nav-tabs{display:flex;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+.nav-tabs button{border:none;background:transparent;padding:5px 9px;border-radius:var(--radius);color:var(--text2);font-size:12px;font-weight:500}
+.nav-tabs button.active{background:var(--blue-bg);color:var(--blue-text)}
+.nav-tabs button:hover:not(.active){background:var(--bg3)}
+.active-strip{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.active-strip.running{background:#fff8f6;border-bottom-color:#ffbdad}
+.dark .active-strip.running{background:#2d1f1a}
+.strip-title{flex:1;font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.strip-title.placeholder{color:var(--text3);font-weight:400}
+.strip-time{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
+.strip-time.running{color:var(--stop)}
+.view{display:none;flex:1;overflow:hidden;flex-direction:column}
+.view.active{display:flex}
+.filter-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.filter-bar label{margin:0;white-space:nowrap;font-size:12px}
+.filter-bar select,.filter-bar input[type=text]{width:auto;font-size:12px;padding:4px 8px;border-width:1px}
+.filter-bar input[type=text]{min-width:160px}
+.filter-results{font-size:11px;color:var(--text3);margin-left:auto}
+.sort-bar{display:flex;align-items:center;gap:6px;padding:4px 16px 8px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.sort-bar label{margin:0;font-size:11px;color:var(--text3)}
+.sort-bar button{font-size:11px;padding:2px 8px;border-width:1px}
+.sort-bar button.active-sort{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue)}
+.kanban-wrap{flex:1;overflow-x:auto;padding:14px}
+.kanban{display:flex;gap:10px;min-width:max-content;align-items:flex-start}
+.col{background:var(--bg3);border-radius:var(--radius-lg);padding:10px;width:248px;flex-shrink:0;transition:background .15s}
+.col.drag-over{background:#d0e4ff}
+.dark .col.drag-over{background:#0d2a52}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+.col-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.col-count{font-size:11px;background:var(--bg2);border:1px solid var(--border);border-radius:99px;padding:1px 8px;color:var(--text3)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:10px;margin-bottom:6px;cursor:grab;transition:box-shadow .12s,border-color .12s,opacity .15s;user-select:none}
+.card:active{cursor:grabbing}
+.card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(0,82,204,.10)}
+.card.dragging{opacity:.4;border:2px dashed var(--blue)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
+.card-title{font-size:13px;font-weight:600;flex:1;line-height:1.4}
+.badge{font-size:10px;padding:2px 7px;border-radius:3px;white-space:nowrap;flex-shrink:0;font-weight:600;text-transform:uppercase}
+.badge.prio-alta{background:var(--red-bg);color:var(--red-text)}
+.badge.prio-media{background:var(--amber-bg);color:var(--amber-text)}
+.badge.prio-baixa{background:var(--green-bg);color:var(--green-text)}
+.card-bar-wrap{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.card-bar{height:3px;border-radius:2px;background:var(--blue)}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.card-acts{display:flex;gap:3px;flex-wrap:wrap}
+.card-acts button{padding:3px 6px;font-size:11px;border-width:1px}
+.badge-due{background:var(--red-bg);color:var(--red-text);font-size:10px;padding:1px 6px;border-radius:3px;font-weight:600}
+.add-card-btn{width:100%;border:1px dashed var(--border2);background:transparent;color:var(--text3);padding:7px;border-radius:var(--radius);font-size:12px;cursor:pointer}
+.add-card-btn:hover{background:var(--bg2);color:var(--blue);border-color:var(--blue)}
+.sprint-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--purple-bg);color:var(--purple-text);border:1px solid var(--purple-text);white-space:nowrap}
+.ts-wrap{flex:1;overflow-y:auto}
+.ts-entry{display:flex;align-items:center;padding:0 12px;height:52px;border-bottom:1px solid var(--border);background:var(--bg2);transition:background .1s}
+.ts-entry:hover{background:var(--bg3)}
+.ts-num{width:36px;text-align:center;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:3px;padding:2px 4px;flex-shrink:0;margin-right:12px}
+.ts-entry-title{flex:1;font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.ts-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;flex-shrink:0;margin:0 8px}
+.ts-range{font-size:12px;color:var(--text2);min-width:96px;text-align:right;flex-shrink:0}
+.ts-dur{font-size:13px;font-weight:700;min-width:72px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.ts-act{display:flex;gap:4px;margin-left:10px;flex-shrink:0}
+.ts-act button{border:none;background:transparent;padding:4px 6px;color:var(--text3);font-size:13px}
+.ts-act button:hover{color:var(--blue);background:var(--blue-bg);border-radius:var(--radius)}
+.ts-empty{padding:48px 20px;text-align:center;color:var(--text3);font-size:13px}
+.fc-wrap{flex:1;overflow-y:auto;padding:16px}
+.fc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700}
+.stat-label{font-size:11px;color:var(--text2);margin-top:2px}
+.fc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px}
+.fc-card.due{border-left:3px solid var(--amber-text)}
+.fc-card.critical{border-left:3px solid var(--red-text)}
+.fc-answer{background:var(--bg3);border-radius:var(--radius);padding:10px;margin:8px 0;font-size:13px;line-height:1.5;display:none}
+.fc-answer.show{display:block}
+.btn-easy{background:var(--green-bg);color:var(--green-text);border-color:var(--green)}
+.btn-hard{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-text)}
+.btn-wrong{background:var(--red-bg);color:var(--red-text);border-color:var(--red-text)}
+.stars{display:flex;gap:3px}
+.star{font-size:16px;cursor:pointer;color:var(--border2);transition:color .1s}
+.star.on{color:#f59e0b}
+.dash-wrap{flex:1;overflow-y:auto;padding:16px}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.dash-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
+.dash-card h2{margin-bottom:10px;color:var(--text2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px}
+.prog-label{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.prog-bar{width:80px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.prog-fill{height:5px;border-radius:3px;background:var(--blue)}
+.prog-pct{width:32px;text-align:right;color:var(--text2);font-size:11px;font-weight:600}
+.mat-detail-row{cursor:pointer;border-radius:var(--radius);padding:3px 4px;transition:background .1s}
+.mat-detail-row:hover{background:var(--bg3)}
+.cfg-wrap{flex:1;overflow-y:auto;padding:20px}
+.cfg-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cfg-mat{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.cfg-desc{font-size:11px;color:var(--text3);min-width:60px;text-align:right}
+.sprint-wrap{flex:1;overflow-y:auto;padding:16px}
+.sprint-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px}
+.sprint-card.active-sprint{border-left:3px solid var(--green)}
+.sprint-card.upcoming{border-left:3px solid var(--blue)}
+.sprint-card.past{border-left:3px solid var(--text3);opacity:.7}
+.modal-bg{position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:var(--bg2);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border:1px solid var(--border);box-shadow:0 8px 32px rgba(9,30,66,.25)}
+.modal h2{margin-bottom:16px}
+.form-row{margin-bottom:12px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.close-btn{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text2);padding:2px 6px;border-radius:var(--radius)}
+.close-btn:hover{background:var(--bg3)}
+.sep{height:1px;background:var(--border);margin:14px 0}
+.section-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);margin-right:4px;margin-bottom:4px}
+.hidden{display:none!important}
+.info-box{background:var(--blue-bg);border:1px solid var(--blue);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--blue-text);margin-bottom:14px;line-height:1.5}
+.warn-box{background:var(--red-bg);border:1px solid var(--red-text);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--red-text);margin-bottom:14px;line-height:1.5}
+.weight-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--amber-bg);color:var(--amber-text);border:1px solid var(--amber-text)}
+.sub-item{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:4px;background:var(--bg3);font-size:12px}
+.sub-item input{border:none;background:transparent;font-size:12px;padding:2px 4px;flex:1}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px}
+.sync-dot.saving{background:var(--amber-text)}
+.sync-dot.error{background:var(--red-text)}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <h1>📚 Study Tracker</h1>
+    <p>Seu progresso sincronizado na nuvem</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Entrar</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Criar conta</button>
+    </div>
+    <div id="form-login" class="auth-form">
+      <div id="login-error" class="auth-error"></div>
+      <div><label>E-mail</label><input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email"/></div>
+      <div><label>Senha</label><input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/></div>
+      <button class="primary" id="btn-login" onclick="doLogin()">Entrar</button>
+      <div style="text-align:center"><button onclick="doForgotPassword()" style="border:none;background:none;color:var(--blue);font-size:12px;cursor:pointer;padding:0">Esqueci minha senha</button></div>
+    </div>
+    <div id="form-signup" class="auth-form" style="display:none">
+      <div id="signup-error" class="auth-error"></div>
+      <div id="signup-success" class="auth-success"></div>
+      <div><label>E-mail</label><input type="email" id="signup-email" placeholder="seu@email.com"/></div>
+      <div><label>Senha (mín. 6 caracteres)</label><input type="password" id="signup-password" placeholder="••••••••"/></div>
+      <div><label>Confirmar senha</label><input type="password" id="signup-password2" placeholder="••••••••"/></div>
+      <button class="primary" id="btn-signup" onclick="doSignup()">Criar conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="topbar">
+    <h1>📚 Study Tracker</h1>
+    <div class="nav-tabs">
+      <button class="active" id="nav-kanban">📋 Kanban</button>
+      <button id="nav-edital">📄 Edital</button>
+      <button id="nav-sprint">🏃 Sprints</button>
+      <button id="nav-timesheet">⏱️ Tempo</button>
+      <button id="nav-questoes">❌ Questões</button>
+      <button id="nav-flashcards">🔁 Revisão</button>
+      <button id="nav-dashboard">📊 Dashboard</button>
+      <button id="nav-gamificacao">🎮 XP</button>
+      <button id="nav-intercalacao">🔀 Plano</button>
+      <button id="nav-config">⚖️ Pesos</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <span id="sync-indicator" style="font-size:11px;display:flex;align-items:center;gap:2px;white-space:nowrap"></span>
+      <span id="user-email" style="font-size:11px;color:var(--text2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <button id="btn-theme">🌙</button>
+      <button id="btn-backup">💾</button>
+      <label style="cursor:pointer;border:1px solid var(--border2);background:var(--bg2);border-radius:var(--radius);padding:5px 8px;font-size:12px;margin:0">📂<input type="file" id="inp-restore" accept=".json" style="display:none"></label>
+      <button id="btn-import-edital">📥 Edital</button>
+      <button class="primary" id="btn-novo-topico">➕ Novo</button>
+      <button id="btn-logout" style="font-size:12px;color:var(--red-text);border-color:var(--red-text)" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div id="review-banner" style="display:none;background:var(--red-bg);border-bottom:1px solid var(--red-text);padding:8px 16px;flex-shrink:0;align-items:center;gap:10px">
+    <span>🔔</span>
+    <span id="review-banner-text" style="font-size:13px;color:var(--red-text);font-weight:500;flex:1"></span>
+    <button id="btn-revisar-agora" style="font-size:12px;background:var(--red-text);color:#fff;border-color:var(--red-text);padding:4px 12px">Revisar agora</button>
+    <button id="btn-fechar-banner" style="font-size:12px;padding:4px 8px">✕</button>
+  </div>
+
+  <div class="active-strip" id="active-strip">
+    <span class="strip-title placeholder" id="strip-title">Nenhum tópico em andamento</span>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0">
+      <span class="strip-time" id="strip-time">00:00:00</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:10px;color:var(--text3)" id="meta-label">Meta: 0/0h</span>
+        <div style="width:80px;height:4px;background:var(--border);border-radius:2px;overflow:hidden">
+          <div id="meta-bar" style="height:4px;background:var(--green);border-radius:2px;width:0%;transition:width .3s"></div>
+        </div>
+      </div>
+    </div>
+    <button id="strip-btn" style="min-width:96px">▶️ Iniciar</button>
+  </div>
+
+  <div class="view active" id="view-kanban">
+    <div class="filter-bar">
+      <label>🔍</label>
+      <input type="text" id="fil-search" placeholder="Buscar...">
+      <select id="fil-materia"><option value="">Todas as matérias</option></select>
+      <select id="fil-curso"><option value="">Todos os cursos</option><option>Estratégia</option><option>Direção</option><option>Youtube</option><option>Radegondes</option></select>
+      <select id="fil-sprint"><option value="">Todas as sprints</option></select>
+      <select id="fil-prio"><option value="">Todas as prioridades</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>
+      <button id="btn-limpar-filtros">🔄 Limpar</button>
+      <span class="filter-results" id="filter-results"></span>
+    </div>
+    <div class="sort-bar">
+      <label>Ordenar:</label>
+      <button id="sort-default" class="active-sort">Padrão</button>
+      <button id="sort-prio">⚡ Prioridade</button>
+      <button id="sort-prog">📈 Progresso</button>
+      <button id="sort-horas">⏱️ Horas</button>
+      <button id="sort-criado">📅 Recentes</button>
+    </div>
+    <div class="kanban-wrap"><div class="kanban" id="kanban-board"></div></div>
+  </div>
+
+  <div class="view" id="view-edital">
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap">
+      <input type="text" id="edital-search" placeholder="Buscar no edital..." style="min-width:200px;font-size:12px;padding:4px 8px;border-width:1px;width:auto">
+      <select id="edital-mat" style="font-size:12px;padding:4px 8px;border-width:1px;width:auto"><option value="">Todas as matérias</option></select>
+      <div style="display:flex;align-items:center;gap:12px;margin-left:auto;font-size:11px;flex-wrap:wrap">
+        <span>▶️ Em andamento</span><span style="color:var(--amber-text);font-weight:600">📖 Estudado</span>
+        <span style="text-decoration:line-through;color:var(--amber-text)">🔁 Revisão</span>
+        <span style="text-decoration:line-through;color:var(--text3)">✅ Concluído</span>
+      </div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:20px 28px" id="edital-content"></div>
+  </div>
+
+  <div class="view" id="view-sprint">
+    <div class="sprint-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2>🏃 Sprints</h2>
+        <button class="primary" id="btn-nova-sprint">➕ Nova Sprint</button>
+      </div>
+      <div id="sprint-list"></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-timesheet"><div class="ts-wrap" id="ts-wrap"></div></div>
+
+  <div class="view" id="view-questoes">
+    <div class="fc-wrap">
+      <div class="info-box">⚠️ <b>Questões de revisão crítica</b> — registre questões já estudadas que você errou.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2>Registro de Questões</h2>
+        <button class="primary" id="btn-nova-questao">➕ Registrar</button>
+      </div>
+      <div id="questoes-list"></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-flashcards">
+    <div class="fc-wrap">
+      <div class="fc-stats" id="fc-stats"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2>Fila de Revisão</h2>
+        <span id="fc-due-count" style="font-size:12px;color:var(--text2)"></span>
+      </div>
+      <div id="fc-queue"></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-dashboard"><div class="dash-wrap" id="dashboard-content"></div></div>
+  <div class="view" id="view-gamificacao"><div class="fc-wrap" id="gamificacao-content"></div></div>
+  <div class="view" id="view-intercalacao"><div class="fc-wrap" id="intercalacao-content"></div></div>
+
+  <div class="view" id="view-config">
+    <div class="cfg-wrap">
+      <div style="display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid var(--border)">
+        <button id="cfg-tab-btn-pesos" style="border:none;border-bottom:3px solid var(--blue);margin-bottom:-2px;background:transparent;color:var(--blue);font-weight:700;padding:8px 18px;cursor:pointer;font-size:13px">⚖️ Pesos</button>
+        <button id="cfg-tab-btn-cores" style="border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;color:var(--text2);font-weight:500;padding:8px 18px;cursor:pointer;font-size:13px">🎨 Cores</button>
+        <button id="cfg-tab-btn-lotes" style="border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;color:var(--text2);font-weight:500;padding:8px 18px;cursor:pointer;font-size:13px">📦 Lotes</button>
+      </div>
+      <div id="cfg-tab-pesos">
+        <h2 style="margin-bottom:6px">⚖️ Peso das Matérias</h2>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Matérias com maior peso aparecem mais na revisão.</p>
+        <div id="cfg-list"></div>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="primary" id="btn-save-pesos">💾 Salvar pesos</button>
+          <button id="btn-reset-pesos">↩️ Resetar</button>
+        </div>
+        <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border)">
+          <h2 style="margin-bottom:10px">⏱️ Meta Diária</h2>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="number" id="cfg-meta-horas" min="0.5" max="16" step="0.5" value="4" style="width:80px">
+            <span style="font-size:13px;color:var(--text2)">horas/dia</span>
+            <button class="primary" id="btn-save-meta">💾 Salvar</button>
+          </div>
+        </div>
+      </div>
+      <div id="cfg-tab-cores" style="display:none">
+        <h2 style="margin-bottom:6px">🎨 Cores das Matérias</h2>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Clique no color picker para alterar a cor.</p>
+        <div id="cfg-cores-list"></div>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="primary" id="btn-save-cores">💾 Salvar cores</button>
+          <button id="btn-reset-cores">↩️ Resetar padrão</button>
+        </div>
+      </div>
+      <div id="cfg-tab-lotes" style="display:none">
+        <h2 style="margin-bottom:16px">📦 Operações em Lote</h2>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px">
+          <h2 style="font-size:14px;margin-bottom:6px">🔄 Trocar matéria em lote</h2>
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
+            <div style="flex:1;min-width:160px"><label>Matéria atual</label><select id="lote-de"></select></div>
+            <div style="padding-bottom:8px;font-size:20px;color:var(--text3)">→</div>
+            <div style="flex:1;min-width:160px"><label>Nova matéria</label><select id="lote-para"></select></div>
+          </div>
+          <div id="lote-issues-list" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:240px;overflow-y:auto;margin-bottom:10px;background:var(--bg)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;margin:0"><input type="checkbox" id="lote-select-all" style="width:auto"> Selecionar todos</label>
+            <button class="primary" id="btn-aplicar-troca">🔄 Aplicar troca</button>
+          </div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px">
+          <h2 style="font-size:14px;margin-bottom:6px">🗑️ Excluir issues em lote</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div style="flex:1;min-width:130px"><label>Matéria</label><select id="del-mat"></select></div>
+            <div style="flex:1;min-width:130px"><label>Coluna</label><select id="del-status"></select></div>
+            <div style="flex:1;min-width:160px"><label>Buscar</label><input type="text" id="del-search" placeholder="Texto..." style="border-width:1px"></div>
+          </div>
+          <div id="del-issues-list" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:240px;overflow-y:auto;margin-bottom:10px;background:var(--bg)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;margin:0"><input type="checkbox" id="del-select-all" style="width:auto"> Selecionar todos</label>
+            <button id="btn-aplicar-exclusao" style="background:var(--red-bg);color:var(--red-text);border-color:var(--red-text)">🗑️ Excluir selecionadas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAIS -->
+<div class="modal-bg hidden" id="modal-issue">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <h2 id="modal-issue-title">Novo Tópico</h2>
+      <button class="close-btn" id="btn-close-issue">✕</button>
+    </div>
+    <div class="section-title">Identificação</div>
+    <div class="form-row"><label>Tópico do Edital</label><input type="text" id="f-topico" placeholder="Ex: ICMS — fato gerador"/></div>
+    <div class="form-row"><label>Matéria</label><select id="f-materia"></select></div>
+    <div class="form-row-2">
+      <div><label>Sprint</label><select id="f-sprint"><option value="">— Sem sprint —</option></select></div>
+      <div><label>Prioridade</label><select id="f-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+    </div>
+    <div class="form-row"><label>Coluna</label><select id="f-status-select"></select></div>
+    <div class="sep"></div>
+    <div class="section-title">Material de Estudo</div>
+    <div class="form-row-3">
+      <div><label>Material</label><select id="f-material"><option>Vídeo</option><option>PDF</option><option>Lei Seca</option><option>Tecconcurso</option></select></div>
+      <div><label>Curso</label><select id="f-curso"><option>Estratégia</option><option>Direção</option><option>Youtube</option><option>Radegondes</option></select></div>
+      <div><label>Aula</label><select id="f-aula"></select></div>
+    </div>
+    <div class="form-row"><label>📖 Link do material</label><input type="url" id="f-link-material" placeholder="https://..."/></div>
+    <div class="form-row"><label>📝 Link TECConcursos</label><input type="url" id="f-link-tec" placeholder="https://www.tecconcursos.com.br/..."/></div>
+    <div class="sep"></div>
+    <div class="section-title">Subtópicos</div>
+    <div id="f-subtopicos-editor" style="margin-bottom:8px"></div>
+    <button id="btn-add-sub" style="font-size:12px;width:100%;border-style:dashed;margin-bottom:12px">➕ Adicionar subtópico</button>
+    <div class="sep"></div>
+    <div class="form-row">
+      <label>Progresso (%)</label>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+        <input type="range" id="f-prog" min="0" max="100" value="0" style="flex:1;width:auto">
+        <span id="f-prog-val" style="font-size:12px;color:var(--text2);min-width:32px">0%</span>
+      </div>
+      <div id="f-prog-auto-msg" style="display:none;font-size:11px;color:var(--amber-text);margin-top:4px">⚠️ Calculado automaticamente</div>
+    </div>
+    <div class="form-row"><label>Notas</label><textarea id="f-notas" rows="2" placeholder="Observações..."></textarea></div>
+    <input type="hidden" id="f-status" value="backlog"/>
+    <input type="hidden" id="f-edit-id" value=""/>
+    <div class="modal-actions">
+      <button id="btn-cancel-issue">Cancelar</button>
+      <button class="primary" id="btn-save-issue">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-sprint">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="modal-sprint-title">Nova Sprint</h2>
+      <button class="close-btn" id="btn-close-sprint">✕</button>
+    </div>
+    <div class="form-row"><label>Nome</label><input type="text" id="sp-nome"/></div>
+    <div class="form-row"><label>Objetivo</label><textarea id="sp-objetivo" rows="2"></textarea></div>
+    <div class="form-row-2">
+      <div><label>Início</label><input type="date" id="sp-inicio"/></div>
+      <div><label>Fim</label><input type="date" id="sp-fim"/></div>
+    </div>
+    <div class="form-row"><label>Meta de horas</label><input type="number" id="sp-horas" min="1" style="width:120px"/></div>
+    <input type="hidden" id="sp-edit-id" value=""/>
+    <div class="modal-actions">
+      <button id="btn-cancel-sprint">Cancelar</button>
+      <button class="primary" id="btn-save-sprint">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-questao">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 id="modal-questao-title">Registrar Questão</h2>
+      <button class="close-btn" id="btn-close-questao">✕</button>
+    </div>
+    <div class="warn-box" id="q-warn-box">⚠️ Registre questões já estudadas que você errou.</div>
+    <div class="form-row-2">
+      <div><label>Matéria</label><select id="q-materia"></select></div>
+      <div><label>Banca</label><select id="q-banca"><option>CESPE/CEBRASPE</option><option>FCC</option><option>FGV</option><option>VUNESP</option><option>AOCP</option><option>Outra</option></select></div>
+    </div>
+    <div class="form-row"><label>Issue vinculada</label><select id="q-issue"></select></div>
+    <div id="q-issue-preview" style="display:none;background:var(--bg3);border-radius:var(--radius);padding:8px 10px;font-size:12px;margin-bottom:12px;line-height:1.6"></div>
+    <div class="form-row"><label>Enunciado</label><textarea id="q-enunciado" rows="3"></textarea></div>
+    <div class="form-row"><label>Gabarito</label><textarea id="q-gabarito" rows="2"></textarea></div>
+    <div class="form-row"><label>Meu erro</label><input type="text" id="q-meu-erro"/></div>
+    <input type="hidden" id="q-edit-id" value=""/>
+    <div class="modal-actions">
+      <button id="btn-cancel-questao">Cancelar</button>
+      <button class="primary" id="btn-save-questao">⚠️ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-card">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="modal-card-title" style="line-height:1.3;flex:1;padding-right:8px;font-size:14px"></h2>
+      <button class="close-btn" id="btn-close-card">✕</button>
+    </div>
+    <div id="modal-card-body"></div>
+    <div class="modal-actions" id="modal-card-actions"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-sessao">
+  <div class="modal" style="max-width:420px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="modal-sessao-title">Nova Sessão</h2>
+      <button class="close-btn" id="btn-close-sessao">✕</button>
+    </div>
+    <div class="form-row"><label>Tópico</label><select id="sess-issue"></select></div>
+    <div class="form-row-2">
+      <div><label>Data</label><input type="date" id="sess-data"/></div>
+      <div><label>Hora início</label><input type="time" id="sess-inicio" value="08:00"/></div>
+    </div>
+    <div class="form-row-2">
+      <div><label>Hora fim</label><input type="time" id="sess-fim" value="09:00"/></div>
+      <div><label>Duração</label><div id="sess-dur-calc" style="padding:8px 10px;background:var(--bg3);border-radius:var(--radius);font-size:14px;font-weight:700;color:var(--blue);border:2px solid var(--border)">—</div></div>
+    </div>
+    <div id="sess-erro" style="display:none;font-size:12px;color:var(--red-text);margin-top:4px"></div>
+    <input type="hidden" id="sess-edit-key" value=""/>
+    <div class="modal-actions">
+      <button id="btn-cancel-sessao">Cancelar</button>
+      <button class="primary" id="btn-save-sessao">💾 Salvar sessão</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-elaboracao">
+  <div class="modal" style="max-width:580px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2>✨ Prompts de Elaboração</h2>
+      <button class="close-btn" id="btn-close-elaboracao">✕</button>
+    </div>
+    <div class="info-box">A IA gera perguntas para aprofundar seu raciocínio.</div>
+    <div id="elaboracao-topic" style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px"></div>
+    <div id="elaboracao-loading" style="display:none;text-align:center;padding:24px;color:var(--text2)">🤔 Gerando perguntas...</div>
+    <div id="elaboracao-perguntas" style="display:none"></div>
+    <div id="elaboracao-resposta-wrap" style="display:none;margin-top:12px">
+      <label>💬 Sua reflexão</label>
+      <textarea id="elaboracao-resposta" rows="4" style="margin-top:4px;resize:vertical"></textarea>
+      <div class="modal-actions" style="margin-top:8px">
+        <button id="btn-close-elaboracao2">Fechar</button>
+        <button class="primary" id="btn-save-elaboracao">💾 Salvar reflexão</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-blurting">
+  <div class="modal" style="max-width:620px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <h2>🧠 Blurting</h2>
+      <button class="close-btn" id="btn-close-blurting">✕</button>
+    </div>
+    <div id="blurt-phase-label" style="font-size:12px;color:var(--text2);margin-bottom:10px"></div>
+    <div id="blurt-phase-write">
+      <div class="info-box">Escreva tudo que lembra sobre <b id="blurt-topic-name"></b> sem consultar nada.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:500">Tempo:</span>
+        <span id="blurt-timer" style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue)">05:00</span>
+        <select id="blurt-duration" style="width:auto;font-size:12px;padding:4px 8px;border-width:1px">
+          <option value="180">3 min</option><option value="300" selected>5 min</option>
+          <option value="600">10 min</option><option value="900">15 min</option>
+        </select>
+      </div>
+      <textarea id="blurt-text" rows="10" style="resize:vertical;line-height:1.7"></textarea>
+      <div class="modal-actions" style="margin-top:10px">
+        <button id="btn-cancel-blurting">Cancelar</button>
+        <button id="btn-start-blurting" class="primary">▶️ Iniciar</button>
+        <button id="btn-finish-blurting" class="primary" style="display:none">✅ Finalizar</button>
+      </div>
+    </div>
+    <div id="blurt-phase-result" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div class="stat-card"><div class="stat-num" id="blurt-score" style="color:var(--green)">0%</div><div class="stat-label">Cobertura</div></div>
+        <div class="stat-card"><div class="stat-num" id="blurt-missed" style="color:var(--red-text)">0</div><div class="stat-label">Esquecidos</div></div>
+      </div>
+      <div id="blurt-comparison" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+      <div id="blurt-answer-review" style="background:var(--bg3);border-radius:var(--radius);padding:10px;font-size:13px;line-height:1.7;max-height:140px;overflow-y:auto;white-space:pre-wrap;margin-bottom:12px"></div>
+      <div class="modal-actions">
+        <button id="btn-close-blurting2">Fechar</button>
+        <button id="btn-retry-blurting">🔄 Tentar novamente</button>
+        <button class="primary" id="btn-save-blurting">💾 Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-feynman">
+  <div class="modal" style="max-width:620px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <h2>🎓 Técnica de Feynman</h2>
+      <button class="close-btn" id="btn-close-feynman">✕</button>
+    </div>
+    <div style="display:flex;gap:4px;margin-bottom:16px" id="feynman-steps-bar"></div>
+    <div id="feynman-step-1">
+      <div class="info-box"><b>Passo 1 — Explique como para uma criança</b></div>
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px">Tópico: <span id="feynman-topic-name" style="color:var(--text)"></span></div>
+      <textarea id="feynman-explain" rows="7" style="resize:vertical;line-height:1.7"></textarea>
+      <div class="modal-actions"><button id="btn-cancel-feynman">Cancelar</button><button class="primary" id="btn-feynman-2">Próximo →</button></div>
+    </div>
+    <div id="feynman-step-2" style="display:none">
+      <div class="info-box"><b>Passo 2 — Identifique pontos fracos</b></div>
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:10px;font-size:13px;line-height:1.7;max-height:120px;overflow-y:auto;white-space:pre-wrap;margin-bottom:10px" id="feynman-explain-review"></div>
+      <textarea id="feynman-gaps" rows="5" style="resize:vertical;line-height:1.7" placeholder="O que não soube explicar?"></textarea>
+      <div class="modal-actions"><button id="btn-feynman-1b">← Voltar</button><button class="primary" id="btn-feynman-3">Próximo →</button></div>
+    </div>
+    <div id="feynman-step-3" style="display:none">
+      <div class="info-box"><b>Passo 3 — Simplifique com analogias</b></div>
+      <div style="background:var(--amber-bg);border:1px solid var(--amber-text);border-radius:var(--radius);padding:8px 10px;font-size:12px;color:var(--amber-text);margin-bottom:10px">⚠️ Gaps: <span id="feynman-gaps-review" style="font-style:italic"></span></div>
+      <textarea id="feynman-simplify" rows="7" style="resize:vertical;line-height:1.7"></textarea>
+      <div class="modal-actions"><button id="btn-feynman-2b">← Voltar</button><button class="primary" id="btn-feynman-4">Próximo →</button></div>
+    </div>
+    <div id="feynman-step-4" style="display:none">
+      <div class="info-box"><b>Passo 4 — Compare com o material</b></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <div><label style="margin-bottom:4px">Sua explicação</label><div style="background:var(--bg3);border-radius:var(--radius);padding:10px;font-size:12px;line-height:1.7;max-height:180px;overflow-y:auto;white-space:pre-wrap" id="feynman-simplify-review"></div></div>
+        <div><label style="margin-bottom:4px">Subtópicos</label><div id="feynman-subtopicos-review" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:180px;overflow-y:auto"></div></div>
+      </div>
+      <label style="margin-bottom:4px">💡 O que aprendeu?</label>
+      <textarea id="feynman-learnings" rows="3" style="resize:vertical"></textarea>
+      <div class="modal-actions"><button id="btn-feynman-3b">← Voltar</button><button class="primary" id="btn-finish-feynman">✅ Concluir</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-import">
+  <div class="modal" style="max-width:640px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2>📥 Importar Edital</h2>
+      <button class="close-btn" id="btn-close-import">✕</button>
+    </div>
+    <div class="info-box">Cole o trecho do edital. Detecta matéria e cria 1 issue por tópico principal.</div>
+    <div class="form-row-3">
+      <div><label>Curso</label><select id="imp-curso"><option>Estratégia</option><option>Direção</option><option>Youtube</option><option>Radegondes</option></select></div>
+      <div><label>Sprint</label><select id="imp-sprint"><option value="">— Sem sprint —</option></select></div>
+      <div><label>Prioridade</label><select id="imp-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+    </div>
+    <div class="form-row"><label>Texto do edital</label><textarea id="imp-texto" rows="9"></textarea></div>
+    <button id="btn-preview-import" class="primary" style="width:100%;margin-bottom:12px">🔍 Analisar</button>
+    <div id="imp-preview" style="display:none">
+      <span id="imp-summary" style="font-size:13px;font-weight:600;display:block;margin-bottom:8px"></span>
+      <div id="imp-list" style="max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)"></div>
+      <div class="modal-actions" style="margin-top:12px">
+        <button id="btn-cancel-import">Cancelar</button>
+        <button class="primary" id="imp-confirm-btn">✅ Criar issues</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="modal-materia">
+  <div class="modal" style="max-width:600px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="modal-mat-title"></h2>
+      <button class="close-btn" id="btn-close-materia">✕</button>
+    </div>
+    <div id="modal-mat-body"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// SUPABASE
+// ══════════════════════════════════════════════
+var SB_URL = 'https://hvfvasbotsjrsxcmeslr.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2ZnZhc2JvdHNqcnN4Y21lc2xyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0Mjk2MDgsImV4cCI6MjA5NTAwNTYwOH0.qSvaZmd7Uh5W0gWJEmFTQnC3pyhg9cVyHxGsx_Po_hU';
+var SB_TABLE = 'study_tracker_data';
+var _session = null;
+
+function sbHeaders(auth) {
+  var h = { 'Content-Type': 'application/json', 'apikey': SB_KEY };
+  if (auth && _session) h['Authorization'] = 'Bearer ' + _session.access_token;
+  return h;
+}
+
+async function sbSignUp(email, pwd) {
+  var r = await fetch(SB_URL + '/auth/v1/signup', { method: 'POST', headers: sbHeaders(false), body: JSON.stringify({ email: email, password: pwd }) });
+  return r.json();
+}
+
+async function sbSignIn(email, pwd) {
+  var r = await fetch(SB_URL + '/auth/v1/token?grant_type=password', { method: 'POST', headers: sbHeaders(false), body: JSON.stringify({ email: email, password: pwd }) });
+  return r.json();
+}
+
+async function sbSignOut() {
+  if (!_session) return;
+  await fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: sbHeaders(true) });
+}
+
+async function sbRefreshToken(refresh_token) {
+  var r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: sbHeaders(false), body: JSON.stringify({ refresh_token: refresh_token }) });
+  return r.json();
+}
+
+async function sbForgotPassword(email) {
+  await fetch(SB_URL + '/auth/v1/recover', { method: 'POST', headers: sbHeaders(false), body: JSON.stringify({ email: email }) });
+}
+
+async function sbLoad() {
+  if (!_session) return null;
+  try {
+    var r = await fetch(SB_URL + '/rest/v1/' + SB_TABLE + '?select=data', { headers: sbHeaders(true) });
+    if (!r.ok) return null;
+    var rows = await r.json();
+    return (rows && rows.length) ? rows[0].data : null;
+  } catch (e) { return null; }
+}
+
+async function sbUpsert(payload) {
+  return fetch(SB_URL + '/rest/v1/' + SB_TABLE + '?on_conflict=user_id', {
+    method: 'POST',
+    headers: Object.assign(sbHeaders(true), { 'Prefer': 'resolution=merge-duplicates' }),
+    body: JSON.stringify(payload)
+  });
+}
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+function defaultState() {
+  return { issues: [], questoes: [], sessions: [], sprints: [], timer: { running: false, start: null, elapsed: 0, issueId: null }, nextId: 1, issueCounter: 1, pesos: {}, coresBg: {}, coresTx: {}, darkMode: false, metaDiaria: 4, lastSaved: 0 };
+}
+
+var state = defaultState();
+try { var _ls = localStorage.getItem('stt_v9'); if (_ls) state = Object.assign(defaultState(), JSON.parse(_ls)); } catch (e) {}
+if (!state.coresBg) state.coresBg = {};
+if (!state.coresTx) state.coresTx = {};
+
+var _saveTimeout = null;
+function save() {
+  state.lastSaved = Date.now();
+  try { localStorage.setItem('stt_v9', JSON.stringify(state)); } catch (e) {}
+  setSyncStatus('saving');
+  if (_saveTimeout) clearTimeout(_saveTimeout);
+  _saveTimeout = setTimeout(async function () {
+    if (!_session) { setSyncStatus('offline'); return; }
+    try {
+      var r = await sbUpsert({ user_id: _session.user.id, data: state, updated_at: new Date().toISOString() });
+      if (!r.ok) { var b = await r.text(); console.error('Save error', r.status, b); throw new Error(r.status); }
+      setSyncStatus('ok');
+    } catch (e) { setSyncStatus('error'); console.error('Save error:', e.message); }
+  }, 1500);
+}
+
+// ══════════════════════════════════════════════
+// AUTH UI
+// ══════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.getElementById('form-login').style.display = tab === 'login' ? 'flex' : 'none';
+  document.getElementById('form-signup').style.display = tab === 'signup' ? 'flex' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+}
+
+async function doLogin() {
+  var email = document.getElementById('login-email').value.trim();
+  var pwd = document.getElementById('login-password').value;
+  var errEl = document.getElementById('login-error');
+  errEl.classList.remove('show');
+  if (!email || !pwd) { errEl.textContent = 'Preencha e-mail e senha.'; errEl.classList.add('show'); return; }
+  var btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  var res = await sbSignIn(email, pwd);
+  btn.disabled = false; btn.textContent = 'Entrar';
+  if (!res.access_token) { errEl.textContent = res.error_description || res.message || 'Credenciais inválidas.'; errEl.classList.add('show'); return; }
+  await onSignedIn(res);
+}
+
+async function doSignup() {
+  var email = document.getElementById('signup-email').value.trim();
+  var pwd = document.getElementById('signup-password').value;
+  var pwd2 = document.getElementById('signup-password2').value;
+  var errEl = document.getElementById('signup-error');
+  var okEl = document.getElementById('signup-success');
+  errEl.classList.remove('show'); okEl.classList.remove('show');
+  if (!email || !pwd) { errEl.textContent = 'Preencha todos os campos.'; errEl.classList.add('show'); return; }
+  if (pwd.length < 6) { errEl.textContent = 'Senha deve ter ao menos 6 caracteres.'; errEl.classList.add('show'); return; }
+  if (pwd !== pwd2) { errEl.textContent = 'As senhas não conferem.'; errEl.classList.add('show'); return; }
+  var btn = document.getElementById('btn-signup');
+  btn.disabled = true; btn.textContent = 'Criando conta…';
+  var res = await sbSignUp(email, pwd);
+  btn.disabled = false; btn.textContent = 'Criar conta';
+  if (res.error) { errEl.textContent = res.error_description || res.message || 'Erro ao criar conta.'; errEl.classList.add('show'); return; }
+  if (res.access_token) { await onSignedIn(res); return; }
+  okEl.textContent = 'Conta criada! Verifique seu e-mail para confirmar o cadastro.';
+  okEl.classList.add('show');
+}
+
+async function doForgotPassword() {
+  var email = document.getElementById('login-email').value.trim();
+  var errEl = document.getElementById('login-error');
+  if (!email) { errEl.textContent = 'Digite seu e-mail acima primeiro.'; errEl.classList.add('show'); return; }
+  await sbForgotPassword(email);
+  errEl.className = 'auth-success show';
+  errEl.textContent = 'E-mail de recuperação enviado!';
+  setTimeout(function () { errEl.className = 'auth-error'; }, 5000);
+}
+
+async function doLogout() {
+  if (state.timer.running) stopTimer();
+  await sbSignOut();
+  _session = null;
+  try { localStorage.removeItem('stt_session'); } catch (e) {}
+  location.reload();
+}
+
+async function onSignedIn(session) {
+  _session = session;
+  try { localStorage.setItem('stt_session', JSON.stringify({ access_token: session.access_token, refresh_token: session.refresh_token, user: session.user })); } catch (e) {}
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('user-email').textContent = session.user.email;
+  setSyncStatus('loading');
+  var cloudData = await sbLoad();
+  if (cloudData) {
+    var localTs = state.lastSaved || 0;
+    var cloudTs = cloudData.lastSaved || 0;
+    if (cloudTs >= localTs || !localTs) {
+      state = Object.assign(defaultState(), cloudData);
+      try { localStorage.setItem('stt_v9', JSON.stringify(state)); } catch (e) {}
+      showToast('☁️ Dados carregados da nuvem', 'info', 2500);
+    } else {
+      try { await sbUpsert({ user_id: _session.user.id, data: state, updated_at: new Date().toISOString() }); showToast('✅ Dados locais sincronizados', 'info', 2500); } catch (e) {}
+    }
+  } else {
+    if (state.issues && state.issues.length > 0) {
+      try { await sbUpsert({ user_id: _session.user.id, data: state, updated_at: new Date().toISOString() }); } catch (e) {}
+    }
+  }
+  setSyncStatus('ok');
+  initApp();
+}
+
+async function tryRestoreSession() {
+  try {
+    var stored = localStorage.getItem('stt_session');
+    if (!stored) return false;
+    var s = JSON.parse(stored);
+    if (!s.refresh_token) return false;
+    var res = await sbRefreshToken(s.refresh_token);
+    if (res.access_token) { await onSignedIn(res); return true; }
+  } catch (e) {}
+  return false;
+}
+
+// ══════════════════════════════════════════════
+// SYNC STATUS
+// ══════════════════════════════════════════════
+function setSyncStatus(s) {
+  var el = document.getElementById('sync-indicator'); if (!el) return;
+  var map = { ok: ['✅ Sincronizado', 'var(--green-text)'], saving: ['☁️ Salvando…', 'var(--amber-text)'], error: ['⚠️ Erro sync', 'var(--red-text)'], offline: ['📴 Offline', 'var(--text3)'], loading: ['☁️ Carregando…', 'var(--blue-text)'] };
+  var v = map[s] || map.ok;
+  el.innerHTML = '<span class="sync-dot' + (s === 'saving' ? ' saving' : s === 'error' ? ' error' : '') + '"></span>' + v[0];
+  el.style.color = v[1];
+}
+
+// ══════════════════════════════════════════════
+// CONSTANTES
+// ══════════════════════════════════════════════
+var MATERIAS = {
+  'Análise das Demonstrações Contábeis':    { abbr: 'ADC', bg: '#e8430a', text: '#fff', peso: 2 },
+  'Administração Financeira e Orçamentária':{ abbr: 'AFO', bg: '#f97316', text: '#fff', peso: 3 },
+  'Auditoria Governamental':                { abbr: 'AGU', bg: '#a855f7', text: '#fff', peso: 3 },
+  'Administração Pública':                  { abbr: 'APU', bg: '#eab308', text: '#fff', peso: 2 },
+  'Controle Externo':                       { abbr: 'CEX', bg: '#06b6d4', text: '#fff', peso: 3 },
+  'Contabilidade Geral':                    { abbr: 'CGE', bg: '#ec4899', text: '#fff', peso: 4 },
+  'Contabilidade Pública':                  { abbr: 'CPU', bg: '#64748b', text: '#fff', peso: 5 },
+  'Direito Administrativo':                 { abbr: 'DAD', bg: '#3b82f6', text: '#fff', peso: 4 },
+  'Direito Constitucional':                 { abbr: 'DCO', bg: '#6366f1', text: '#fff', peso: 3 },
+  'Direito Civil':                          { abbr: 'DCV', bg: '#8b5cf6', text: '#fff', peso: 2 },
+  'Direito Empresarial':                    { abbr: 'DEM', bg: '#0ea5e9', text: '#fff', peso: 2 },
+  'Direito Processual Civil':               { abbr: 'DPC', bg: '#7c3aed', text: '#fff', peso: 2 },
+  'Direito Penal':                          { abbr: 'DPE', bg: '#10b981', text: '#fff', peso: 2 },
+  'Direito Previdenciário':                 { abbr: 'DPR', bg: '#ef4444', text: '#fff', peso: 3 },
+  'Direito Tributário':                     { abbr: 'DTR', bg: '#f59e0b', text: '#fff', peso: 5 },
+  'Economia':                               { abbr: 'ECO', bg: '#e2e8f0', text: '#334155', peso: 2 },
+  'Língua Portuguesa':                      { abbr: 'POR', bg: '#dc2626', text: '#fff', peso: 3 },
+  'Legislação Tributária Federal':          { abbr: 'LTF', bg: '#d97706', text: '#fff', peso: 5 },
+  'Matemática Financeira':                  { abbr: 'MAF', bg: '#0891b2', text: '#fff', peso: 3 },
+  'Raciocínio Lógico':                      { abbr: 'RLO', bg: '#059669', text: '#fff', peso: 3 },
+  'Outra':                                  { abbr: 'OUT', bg: '#cbd5e1', text: '#475569', peso: 1 }
+};
+var MAT_LIST = Object.keys(MATERIAS);
+var COLS = [
+  { id: 'backlog',  label: 'A Estudar',    color: '#5e6c84' },
+  { id: 'studying', label: 'Em Andamento', color: '#0052cc' },
+  { id: 'studied',  label: 'Estudado',     color: '#f59e0b' },
+  { id: 'review',   label: 'Revisão',      color: '#974f0c' },
+  { id: 'done',     label: 'Concluído',    color: '#006644' }
+];
+var VALID_STATUS = COLS.map(function (c) { return c.id; });
+var filters = { search: '', materia: '', curso: '', sprint: '', prio: '' };
+var sortMode = 'default';
+var dragId = null;
+var _blurtIssueId = null, _blurtInterval = null, _blurtSecsLeft = 300;
+var _feynmanIssueId = null, _elaboracaoIssueId = null;
+var _editSubtopicos = [], _importItems = [], _toastTimeout = null;
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function getPeso(m) { return state.pesos[m] !== undefined ? state.pesos[m] : (MATERIAS[m] ? MATERIAS[m].peso : 1); }
+function matInfo(m) { var base = MATERIAS[m] || { abbr: m.slice(0, 3).toUpperCase(), bg: '#94a3b8', text: '#fff', peso: 1 }; return Object.assign({}, base, { bg: state.coresBg[m] || base.bg, text: state.coresTx[m] || base.text }); }
+function matTag(m, small) { var mi = matInfo(m); var sz = small ? '9px' : '10px'; return '<span style="display:inline-block;font-size:' + sz + ';font-weight:700;padding:2px 8px;border-radius:99px;background:' + mi.bg + ';color:' + mi.text + ';letter-spacing:.04em;white-space:nowrap">' + mi.abbr + '</span>'; }
+function weightLabel(p) { return '<span class="weight-pill">⭐ ' + p + '/5</span>'; }
+function fmtDur(s) { return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function fmtTime(ts) { var d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function fmtDay(ts) { var d = new Date(ts); var now = new Date(); now.setHours(0, 0, 0, 0); var diff = (now - d) / 86400000; if (diff < 1) return 'Hoje'; if (diff < 2) return 'Ontem'; return ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][d.getDay()] + ', ' + d.getDate() + ' de ' + ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][d.getMonth()]; }
+function getWeekStart(date) { var d = new Date(date); d.setHours(0, 0, 0, 0); var day = d.getDay(); d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day)); return d.getTime(); }
+function getWeekEnd(ws) { return ws + 7 * 86400000; }
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function showToast(msg, type, duration) {
+  duration = duration === undefined ? 3500 : duration;
+  var t = document.getElementById('app-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'app-toast'; t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:999;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.2);transition:opacity .3s;white-space:nowrap;max-width:90vw;text-align:center'; document.body.appendChild(t); }
+  var c = { success: { bg: '#e3fcef', color: '#006644', border: '#4bce97' }, error: { bg: '#ffebe6', color: '#bf2600', border: '#f87168' }, info: { bg: '#deebff', color: '#0747a6', border: '#579dff' } }[type] || { bg: '#deebff', color: '#0747a6', border: '#579dff' };
+  t.style.background = c.bg; t.style.color = c.color; t.style.border = '1px solid ' + c.border; t.style.opacity = '1'; t.textContent = msg;
+  if (_toastTimeout) clearTimeout(_toastTimeout);
+  if (duration > 0) _toastTimeout = setTimeout(function () { t.style.opacity = '0'; }, duration);
+}
+
+// ══════════════════════════════════════════════
+// INIT APP
+// ══════════════════════════════════════════════
+function initApp() {
+  applyTheme();
+  populateSelects();
+  updateMetaBar();
+  checkReviewBanner();
+  renderKanban();
+  if (state.timer.running) { state.timer.elapsed = 0; startTimer(); } else updateTimerUI();
+  bindEvents();
+}
+
+function applyTheme() { document.getElementById('app').classList.toggle('dark', !!state.darkMode); document.getElementById('btn-theme').textContent = state.darkMode ? '☀️' : '🌙'; }
+function toggleTheme() { state.darkMode = !state.darkMode; save(); applyTheme(); }
+function exportBackup() { var b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'studytracker_' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
+function importBackup(e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function (ev) { try { var d = JSON.parse(ev.target.result); if (!d.issues) throw new Error('Inválido'); state = Object.assign(defaultState(), d); save(); location.reload(); } catch (err) { alert('❌ Erro: ' + err.message); } }; r.readAsText(f); e.target.value = ''; }
+
+function populateSelects() {
+  var opts = MAT_LIST.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('');
+  ['f-materia', 'q-materia'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = opts; });
+  document.getElementById('fil-materia').innerHTML = '<option value="">Todas as matérias</option>' + opts;
+  document.getElementById('edital-mat').innerHTML = '<option value="">Todas as matérias</option>' + opts;
+  var aulaOpts = Array.from({ length: 21 }, function (_, i) { var v = 'Aula ' + String(i).padStart(2, '0'); return '<option value="' + v + '">' + v + '</option>'; }).join('');
+  document.getElementById('f-aula').innerHTML = aulaOpts;
+  document.getElementById('f-status-select').innerHTML = COLS.map(function (c) { return '<option value="' + c.id + '">' + c.label + '</option>'; }).join('');
+  refreshSprintSelects();
+}
+function refreshSprintSelects() {
+  var spOpts = state.sprints.map(function (s) { return '<option value="' + s.id + '">' + s.nome + '</option>'; }).join('');
+  ['f-sprint', 'imp-sprint'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = '<option value="">— Sem sprint —</option>' + spOpts; });
+  document.getElementById('fil-sprint').innerHTML = '<option value="">Todas as sprints</option>' + spOpts;
+}
+
+var VIEW_IDS = ['kanban', 'edital', 'sprint', 'timesheet', 'questoes', 'flashcards', 'dashboard', 'gamificacao', 'intercalacao', 'config'];
+function showView(v) {
+  document.querySelectorAll('.view').forEach(function (el) { el.classList.remove('active'); });
+  document.getElementById('view-' + v).classList.add('active');
+  VIEW_IDS.forEach(function (id) { var btn = document.getElementById('nav-' + id); if (btn) btn.classList.toggle('active', id === v); });
+  var renders = { kanban: renderKanban, edital: renderEdital, sprint: renderSprints, timesheet: renderTimesheet, questoes: renderQuestoes, flashcards: renderFlashcards, dashboard: renderDashboard, gamificacao: renderGamificacao, intercalacao: renderIntercalacao, config: renderConfig };
+  if (renders[v]) renders[v]();
+}
+
+function applyFilters() { filters.search = document.getElementById('fil-search').value.toLowerCase(); filters.materia = document.getElementById('fil-materia').value; filters.curso = document.getElementById('fil-curso').value; filters.sprint = document.getElementById('fil-sprint').value; filters.prio = document.getElementById('fil-prio').value; renderKanban(); }
+function clearFilters() { filters = { search: '', materia: '', curso: '', sprint: '', prio: '' }; ['fil-search', 'fil-materia', 'fil-curso', 'fil-sprint', 'fil-prio'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; }); renderKanban(); }
+function filterIssues(issues) { return issues.filter(function (i) { if (!VALID_STATUS.includes(i.status)) i.status = 'backlog'; if (filters.search && !i.titulo.toLowerCase().includes(filters.search) && !i.topico.toLowerCase().includes(filters.search)) return false; if (filters.materia && i.materia !== filters.materia) return false; if (filters.curso && i.curso !== filters.curso) return false; if (filters.sprint && i.sprintId !== filters.sprint) return false; if (filters.prio && i.prio !== filters.prio) return false; return true; }); }
+var PRIO_ORDER = { alta: 0, media: 1, baixa: 2 };
+function sortIssues(issues) { if (sortMode === 'default') return issues; return issues.slice().sort(function (a, b) { if (sortMode === 'prio') return (PRIO_ORDER[a.prio] || 1) - (PRIO_ORDER[b.prio] || 1); if (sortMode === 'prog') return (b.prog || 0) - (a.prog || 0); if (sortMode === 'horas') return sessionSecs(b.id) - sessionSecs(a.id); if (sortMode === 'criado') return (b.created || 0) - (a.created || 0); return 0; }); }
+function setSort(mode) { sortMode = mode; document.querySelectorAll('.sort-bar button').forEach(function (b) { b.classList.remove('active-sort'); }); document.getElementById('sort-' + mode).classList.add('active-sort'); renderKanban(); }
+function sessionSecs(id) { return state.sessions.filter(function (s) { return s.issueId === id; }).reduce(function (a, s) { return a + s.duration; }, 0); }
+
+function renderKanban() {
+  var board = document.getElementById('kanban-board'); board.innerHTML = '';
+  var filtered = filterIssues(state.issues);
+  var hasF = Object.values(filters).some(Boolean);
+  document.getElementById('filter-results').textContent = hasF ? (filtered.length + '/' + state.issues.length) : (state.issues.length + ' tópico' + (state.issues.length !== 1 ? 's' : ''));
+  COLS.forEach(function (col) {
+    var cards = sortIssues(filtered.filter(function (i) { return i.status === col.id; }));
+    var colEl = document.createElement('div'); colEl.className = 'col'; colEl.dataset.col = col.id;
+    colEl.innerHTML = '<div class="col-header"><span class="col-title" style="color:' + col.color + '">' + col.label + '</span><span class="col-count">' + cards.length + '</span></div>' + cards.map(renderCard).join('') + '<button class="add-card-btn" data-colid="' + col.id + '">➕ Adicionar</button>';
+    colEl.querySelector('.add-card-btn').addEventListener('click', function () { openNewIssue(col.id); });
+    colEl.addEventListener('dragover', function (e) { e.preventDefault(); colEl.classList.add('drag-over'); });
+    colEl.addEventListener('dragleave', function () { colEl.classList.remove('drag-over'); });
+    colEl.addEventListener('drop', function (e) { e.preventDefault(); colEl.classList.remove('drag-over'); if (dragId) { var iss = state.issues.find(function (i) { return i.id === dragId; }); if (iss && iss.status !== col.id) { var prev = iss.status; iss.status = col.id; save(); renderKanban(); if (col.id === 'review' && prev !== 'review') sendToAnki(dragId); } } });
+    board.appendChild(colEl);
+  });
+  board.querySelectorAll('.card').forEach(function (el) {
+    el.addEventListener('click', function (e) { if (e.target.closest('button') || e.target.closest('a')) return; openCardDetail(el.dataset.id); });
+    el.addEventListener('dragstart', function (e) { dragId = el.dataset.id; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+    el.addEventListener('dragend', function () { el.classList.remove('dragging'); dragId = null; });
+  });
+}
+
+function renderCard(c) {
+  var secs = sessionSecs(c.id); var hh = String(Math.floor(secs / 3600)).padStart(2, '0'), mm = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+  var isActive = state.timer.running && state.timer.issueId === c.id;
+  var dueQ = state.questoes.filter(function (q) { return q.dueDate <= Date.now() && q.materia === c.materia; }).length;
+  var peso = getPeso(c.materia); var subTotal = c.subtopicos && c.subtopicos.length; var subDone = subTotal ? Object.values(c.subDone || {}).filter(Boolean).length : 0;
+  var sprint = c.sprintId ? state.sprints.find(function (s) { return s.id === c.sprintId; }) : null;
+  var isReview = c.status === 'review', isDone = c.status === 'done';
+  var titleStyle = isReview ? 'text-decoration:line-through;color:var(--amber-text)' : isDone ? 'text-decoration:line-through;color:var(--text3)' : '';
+  return '<div class="card" data-id="' + c.id + '" draggable="true" style="' + (isDone ? 'opacity:.75' : '') + '">'
+    + '<div class="card-top"><span class="card-title" style="' + titleStyle + '">' + c.topico + '</span><span class="badge prio-' + c.prio + '">' + c.prio + '</span></div>'
+    + '<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap">' + matTag(c.materia) + '<span style="font-size:11px;color:var(--blue);font-weight:500">' + (c.aula || '') + ' · ' + (c.curso || '') + '</span>' + (sprint ? '<span class="sprint-badge">🏃 ' + sprint.nome + '</span>' : '') + '</div>'
+    + '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">' + (subTotal ? '📋 ' + subDone + '/' + subTotal : '') + '</div>'
+    + '<div class="card-bar-wrap"><div class="card-bar" style="width:' + (c.prog || 0) + '%;background:' + (isDone ? 'var(--green)' : isReview ? 'var(--amber-text)' : 'var(--blue)') + '"></div></div>'
+    + '<div class="card-footer"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span style="font-size:11px;color:' + (isActive ? 'var(--stop)' : 'var(--text3)') + '">⏱️ ' + hh + ':' + mm + '</span>' + (dueQ > 0 ? '<span class="badge-due">🔁 ' + dueQ + '</span>' : '') + (peso >= 4 ? weightLabel(peso) : '') + '</div>'
+    + '<div class="card-acts">' + (c.linkMaterial ? '<a href="' + c.linkMaterial + '" target="_blank" onclick="event.stopPropagation()"><button title="Material">📖</button></a>' : '') + (c.linkTec ? '<a href="' + c.linkTec + '" target="_blank" onclick="event.stopPropagation()"><button title="TEC">📝</button></a>' : '')
+    + '<button class="card-btn-blurt" data-id="' + c.id + '">🧠</button><button class="card-btn-feynman" data-id="' + c.id + '">🎓</button><button class="card-btn-elab" data-id="' + c.id + '">✨</button>'
+    + '<button class="card-btn-timer" data-id="' + c.id + '" style="' + (isActive ? 'background:var(--red-bg);color:var(--stop)' : '') + '">' + (isActive ? '⏹️' : '▶️') + '</button>'
+    + '<button class="card-btn-move" data-id="' + c.id + '">➡️</button><button class="card-btn-edit" data-id="' + c.id + '">✏️</button>'
+    + '</div></div></div>';
+}
+
+document.getElementById('kanban-board').addEventListener('click', function (e) {
+  var btn = e.target.closest('button[class^="card-btn"]'); if (!btn) return;
+  var id = btn.dataset.id;
+  if (btn.classList.contains('card-btn-blurt')) openBlurting(id);
+  else if (btn.classList.contains('card-btn-feynman')) openFeynman(id);
+  else if (btn.classList.contains('card-btn-elab')) openElaboracao(id);
+  else if (btn.classList.contains('card-btn-timer')) selectTimer(id);
+  else if (btn.classList.contains('card-btn-move')) moveIssue(id);
+  else if (btn.classList.contains('card-btn-edit')) editIssue(id);
+});
+
+function renderEdital() {
+  var search = (document.getElementById('edital-search').value || '').toLowerCase();
+  var filterMat = document.getElementById('edital-mat').value;
+  var content = document.getElementById('edital-content');
+  var byMat = {};
+  state.issues.forEach(function (iss) {
+    if (!VALID_STATUS.includes(iss.status)) iss.status = 'backlog';
+    if (filterMat && iss.materia !== filterMat) return;
+    if (search && !iss.topico.toLowerCase().includes(search) && !(iss.subtopicos || []).some(function (s) { return s.texto.toLowerCase().includes(search); })) return;
+    if (!byMat[iss.materia]) byMat[iss.materia] = [];
+    byMat[iss.materia].push(iss);
+  });
+  if (!Object.keys(byMat).length) { content.innerHTML = '<div style="color:var(--text3);text-align:center;padding:48px">Nenhum tópico cadastrado.</div>'; return; }
+  var matsOrdered = MAT_LIST.filter(function (m) { return byMat[m]; });
+  content.innerHTML = matsOrdered.map(function (mat) {
+    var mi = matInfo(mat);
+    var issues = byMat[mat].slice().sort(function (a, b) { var na = parseFloat((a.topico.match(/^(\d+(?:\.\d+)?)/) || [0, 0])[1]) || 0, nb = parseFloat((b.topico.match(/^(\d+(?:\.\d+)?)/) || [0, 0])[1]) || 0; return na - nb; });
+    var total = issues.length, taxados = issues.filter(function (i) { return i.status === 'review' || i.status === 'studied' || i.status === 'done'; }).length, pct = total ? Math.round(taxados / total * 100) : 0;
+    var tokens = issues.map(function (iss) {
+      var isReview = iss.status === 'review', isDone = iss.status === 'done', isStudied = iss.status === 'studied', isStudying = iss.status === 'studying';
+      var strike = isReview || isDone;
+      var topColor = strike ? (isDone ? 'var(--text3)' : 'var(--amber-text)') : isStudied ? 'var(--amber-text)' : isStudying ? 'var(--blue)' : 'var(--text)';
+      var topStyle = 'cursor:pointer;' + (strike ? 'text-decoration:line-through;' : '') + 'color:' + topColor + ';' + (isStudied || isStudying ? 'font-weight:600;' : '');
+      var icon = isDone ? ' ✅' : isReview ? ' 🔁' : isStudied ? ' 📖' : isStudying ? ' ▶️' : '';
+      var topSpan = '<span style="' + topStyle + '" data-cardid="' + iss.id + '" class="edital-link">' + iss.topico.replace(/^\[.*?\]\s*/, '') + icon + '</span>';
+      var subs = iss.subtopicos || []; if (!subs.length) return topSpan;
+      var subSpans = subs.map(function (s) { var sColor = strike ? (isDone ? 'var(--text3)' : 'var(--amber-text)') : isStudied ? 'var(--amber-text)' : isStudying ? 'var(--blue)' : 'var(--text2)'; return '<span style="cursor:pointer;' + (strike ? 'text-decoration:line-through;' : '') + 'color:' + sColor + ';font-size:12px" data-cardid="' + iss.id + '" class="edital-link">' + s.num + ' ' + s.texto + '</span>'; }).join(' <span style="color:var(--border2)">·</span> ');
+      return topSpan + ' <span style="color:var(--border2);font-size:11px">›</span> ' + subSpans;
+    });
+    return '<div style="margin-bottom:28px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><span style="display:inline-block;font-size:12px;font-weight:800;padding:3px 12px;border-radius:99px;background:' + mi.bg + ';color:' + mi.text + '">' + mi.abbr + '</span><span style="font-size:13px;font-weight:700;text-transform:uppercase">' + mat + '</span><span style="font-size:11px;color:var(--text3)">' + total + ' tópico' + (total !== 1 ? 's' : '') + '</span><div style="flex:1;min-width:60px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;max-width:120px"><div style="height:4px;background:' + (pct >= 100 ? 'var(--green)' : pct > 0 ? 'var(--blue)' : 'var(--border2)') + ';width:' + pct + '%"></div></div><span style="font-size:11px;color:var(--text3)">' + pct + '%</span></div><p style="font-size:13px;line-height:2.4;text-align:justify">' + tokens.join(' <span style="color:var(--border2);font-weight:700;font-size:16px">·</span> ') + '</p></div>';
+  }).join('<hr style="border:none;border-top:1px solid var(--border);margin:4px 0 28px">');
+  content.querySelectorAll('.edital-link').forEach(function (el) { el.addEventListener('click', function () { openCardDetail(el.dataset.cardid); }); });
+}
+
+function openNewIssue(status) { clearIssueForm(); _editSubtopicos = []; renderSubtopicoEditor(); document.getElementById('f-status').value = status || 'backlog'; document.getElementById('f-status-select').value = status || 'backlog'; document.getElementById('f-edit-id').value = ''; document.getElementById('modal-issue-title').textContent = 'Novo Tópico'; openModal('modal-issue'); }
+function clearIssueForm() { ['f-topico', 'f-link-material', 'f-link-tec', 'f-notas'].forEach(function (id) { document.getElementById(id).value = ''; }); document.getElementById('f-materia').selectedIndex = 0; document.getElementById('f-material').selectedIndex = 0; document.getElementById('f-curso').selectedIndex = 0; document.getElementById('f-aula').selectedIndex = 0; document.getElementById('f-sprint').value = ''; document.getElementById('f-prio').value = 'media'; document.getElementById('f-prog').value = 0; document.getElementById('f-prog-val').textContent = '0%'; document.getElementById('f-prog').disabled = false; document.getElementById('f-prog-auto-msg').style.display = 'none'; }
+function addSubtopicoManual() { _editSubtopicos.push({ num: '', texto: '' }); renderSubtopicoEditor(); setTimeout(function () { var inputs = document.querySelectorAll('.sub-item input[data-idx]'); if (inputs.length) inputs[inputs.length - 1].focus(); }, 50); }
+function removeSubtopico(idx) { _editSubtopicos.splice(idx, 1); renderSubtopicoEditor(); }
+function renderSubtopicoEditor() {
+  var ed = document.getElementById('f-subtopicos-editor');
+  if (!_editSubtopicos.length) { ed.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px 0">Nenhum subtópico.</div>'; document.getElementById('f-prog').disabled = false; document.getElementById('f-prog-auto-msg').style.display = 'none'; return; }
+  document.getElementById('f-prog').disabled = true; document.getElementById('f-prog-auto-msg').style.display = 'block';
+  ed.innerHTML = _editSubtopicos.map(function (s, i) { return '<div class="sub-item"><input data-idx="' + i + '" value="' + s.texto + '" placeholder="Subtópico..." style="flex:1"><button class="sub-remove-btn" data-idx="' + i + '" style="border:none;background:none;color:var(--red-text);padding:2px 6px;font-size:14px">✕</button></div>'; }).join('');
+  ed.querySelectorAll('input[data-idx]').forEach(function (inp) { inp.addEventListener('input', function () { _editSubtopicos[+inp.dataset.idx].texto = inp.value; }); });
+  ed.querySelectorAll('.sub-remove-btn').forEach(function (btn) { btn.addEventListener('click', function () { removeSubtopico(+btn.dataset.idx); }); });
+}
+function editIssue(id) {
+  var iss = state.issues.find(function (i) { return i.id === id; }); if (!iss) return;
+  document.getElementById('f-topico').value = iss.topico; document.getElementById('f-materia').value = iss.materia; document.getElementById('f-material').value = iss.material || 'Vídeo'; document.getElementById('f-curso').value = iss.curso || 'Estratégia'; document.getElementById('f-aula').value = iss.aula || 'Aula 00'; document.getElementById('f-sprint').value = iss.sprintId || ''; document.getElementById('f-prio').value = iss.prio; document.getElementById('f-prog').value = iss.prog || 0; document.getElementById('f-prog-val').textContent = (iss.prog || 0) + '%'; document.getElementById('f-link-material').value = iss.linkMaterial || ''; document.getElementById('f-link-tec').value = iss.linkTec || ''; document.getElementById('f-notas').value = (iss.notas || '').replace(/📋 Subtópicos:[\s\S]*/, '').trim(); document.getElementById('f-status').value = iss.status; document.getElementById('f-status-select').value = iss.status; document.getElementById('f-edit-id').value = iss.id;
+  _editSubtopicos = (iss.subtopicos || []).map(function (s) { return Object.assign({}, s); }); renderSubtopicoEditor();
+  var hasSub = _editSubtopicos.length > 0; document.getElementById('f-prog').disabled = hasSub; document.getElementById('f-prog-auto-msg').style.display = hasSub ? 'block' : 'none';
+  document.getElementById('modal-issue-title').textContent = 'Editar Tópico'; openModal('modal-issue');
+}
+function saveIssue() {
+  var topico = document.getElementById('f-topico').value.trim(); if (!topico) { document.getElementById('f-topico').focus(); return; }
+  var editId = document.getElementById('f-edit-id').value; var materia = document.getElementById('f-materia').value;
+  var subs = _editSubtopicos.filter(function (s) { return s.texto.trim(); }).map(function (s, i) { return { num: s.num || String(i + 1), texto: s.texto.trim() }; });
+  var status = document.getElementById('f-status-select').value || 'backlog';
+  var obj = { materia: materia, topico: topico, titulo: topico + ' — ' + materia, material: document.getElementById('f-material').value, curso: document.getElementById('f-curso').value, aula: document.getElementById('f-aula').value, sprintId: document.getElementById('f-sprint').value || null, prio: document.getElementById('f-prio').value, prog: subs.length ? 0 : +document.getElementById('f-prog').value, linkMaterial: document.getElementById('f-link-material').value.trim(), linkTec: document.getElementById('f-link-tec').value.trim(), notas: document.getElementById('f-notas').value, status: status, subtopicos: subs };
+  if (editId) { var idx = state.issues.findIndex(function (i) { return i.id === editId; }); if (idx > -1) { var old = state.issues[idx]; state.issues[idx] = Object.assign({}, old, obj, { subDone: old.subDone || {} }); if (subs.length) { var d = Object.values(state.issues[idx].subDone || {}).filter(Boolean).length; state.issues[idx].prog = Math.round(d / subs.length * 100); } } }
+  else { obj.id = 'i' + state.nextId++; obj.num = state.issueCounter++; obj.created = Date.now(); obj.subDone = {}; state.issues.push(obj); }
+  save(); closeModal('modal-issue'); renderKanban();
+}
+function moveIssue(id) { var iss = state.issues.find(function (i) { return i.id === id; }); if (!iss) return; var prev = iss.status; iss.status = VALID_STATUS[(VALID_STATUS.indexOf(iss.status) + 1) % VALID_STATUS.length]; save(); renderKanban(); if (iss.status === 'review' && prev !== 'review') sendToAnki(id); }
+function openCardDetail(id) {
+  var iss = state.issues.find(function (i) { return i.id === id; }); if (!iss) return;
+  var secs = sessionSecs(id); var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+  var peso = getPeso(iss.materia); var sprint = iss.sprintId ? state.sprints.find(function (s) { return s.id === iss.sprintId; }) : null;
+  var colLabel = (COLS.find(function (c) { return c.id === iss.status; }) || { label: iss.status }).label;
+  document.getElementById('modal-card-title').textContent = '#' + (iss.num || '?') + ' ' + (iss.titulo || iss.topico);
+  document.getElementById('modal-card-body').innerHTML =
+    '<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">' + matTag(iss.materia) + '<span class="chip">📖 ' + (iss.material || '—') + '</span><span class="chip">🎓 ' + (iss.curso || '—') + '</span><span class="chip">' + (iss.aula || '—') + '</span><span class="badge prio-' + iss.prio + '">' + iss.prio + '</span>' + weightLabel(peso) + (sprint ? '<span class="sprint-badge">🏃 ' + sprint.nome + '</span>' : '') + '<span class="chip">📋 ' + colLabel + '</span></div>'
+    + '<div style="margin-bottom:10px"><label>Progresso</label><div style="display:flex;align-items:center;gap:8px"><div class="card-bar-wrap" style="flex:1;height:6px"><div class="card-bar" style="width:' + (iss.prog || 0) + '%;height:6px"></div></div><span style="font-size:12px;font-weight:600">' + (iss.prog || 0) + '%</span></div></div>'
+    + '<div style="display:flex;gap:16px;margin-bottom:10px;font-size:13px"><span>⏱️ <b>' + h + 'h ' + m + 'm</b></span></div>'
+    + (iss.linkMaterial || iss.linkTec ? '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' + (iss.linkMaterial ? '<a href="' + iss.linkMaterial + '" target="_blank" style="text-decoration:none"><button style="font-size:12px">📖 Material</button></a>' : '') + (iss.linkTec ? '<a href="' + iss.linkTec + '" target="_blank" style="text-decoration:none"><button style="font-size:12px">📝 TEC</button></a>' : '') + '</div>' : '')
+    + (iss.subtopicos && iss.subtopicos.length ? '<div style="margin-bottom:10px"><label>📋 Subtópicos</label><div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:200px;overflow-y:auto">' + iss.subtopicos.map(function (s, si) { var done = iss.subDone && iss.subDone[si]; return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);font-size:12px;' + (done ? 'opacity:.5;text-decoration:line-through' : '') + '"><input type="checkbox" ' + (done ? 'checked' : '') + ' data-issid="' + id + '" data-si="' + si + '" class="sub-chk" style="width:auto;cursor:pointer"><span style="font-weight:600;color:var(--text3);min-width:28px">' + s.num + '</span><span>' + s.texto + '</span></div>'; }).join('') + '</div><div style="font-size:11px;color:var(--text3);margin-top:4px">' + ((iss.subDone ? Object.values(iss.subDone).filter(Boolean).length : 0)) + '/' + iss.subtopicos.length + ' concluídos</div></div>' : '')
+    + (iss.notas ? '<div style="background:var(--bg3);border-radius:var(--radius);padding:10px;font-size:13px;line-height:1.6;white-space:pre-wrap;margin-bottom:10px">' + iss.notas + '</div>' : '');
+  document.querySelectorAll('.sub-chk').forEach(function (chk) { chk.addEventListener('change', function () { toggleSub(chk.dataset.issid, +chk.dataset.si); }); });
+  document.getElementById('modal-card-actions').innerHTML = '<button id="card-btn-edit">✏️ Editar</button><button id="card-btn-del" style="background:var(--red-bg);color:var(--red-text);border-color:var(--red-text)">🗑️ Excluir</button><button id="card-btn-blurt">🧠</button><button id="card-btn-feyn">🎓</button><button id="card-btn-anki">🃏 Anki</button><button class="primary" id="card-btn-timer">▶️ Iniciar</button>';
+  document.getElementById('card-btn-edit').addEventListener('click', function () { closeModal('modal-card'); editIssue(id); });
+  document.getElementById('card-btn-del').addEventListener('click', function () { deleteIssue(id); });
+  document.getElementById('card-btn-blurt').addEventListener('click', function () { closeModal('modal-card'); openBlurting(id); });
+  document.getElementById('card-btn-feyn').addEventListener('click', function () { closeModal('modal-card'); openFeynman(id); });
+  document.getElementById('card-btn-anki').addEventListener('click', function () { sendToAnki(id); });
+  document.getElementById('card-btn-timer').addEventListener('click', function () { closeModal('modal-card'); selectTimer(id); });
+  openModal('modal-card');
+}
+function toggleSub(issueId, si) { var iss = state.issues.find(function (i) { return i.id === issueId; }); if (!iss) return; if (!iss.subDone) iss.subDone = {}; iss.subDone[si] = !iss.subDone[si]; if (iss.subtopicos && iss.subtopicos.length) { var qtd = Object.values(iss.subDone).filter(Boolean).length; iss.prog = Math.round(qtd / iss.subtopicos.length * 100); } save(); openCardDetail(issueId); renderKanban(); }
+function deleteIssue(id) { if (!confirm('Excluir?')) return; state.issues = state.issues.filter(function (i) { return i.id !== id; }); save(); closeModal('modal-card'); renderKanban(); }
+
+var timerInterval = null;
+function selectTimer(id) { if (state.timer.running && state.timer.issueId === id) { stopTimer(); return; } if (state.timer.running) stopTimer(); state.timer.issueId = id; state.timer.elapsed = 0; startTimer(); }
+function startTimer() { state.timer.running = true; state.timer.start = Date.now() - (state.timer.elapsed * 1000); timerInterval = setInterval(tickTimer, 1000); updateTimerUI(); }
+function stopTimer() { if (!state.timer.running) return; clearInterval(timerInterval); var dur = Math.floor((Date.now() - state.timer.start) / 1000); if (dur > 5) state.sessions.push({ issueId: state.timer.issueId, duration: dur, date: Date.now() }); state.timer.running = false; state.timer.elapsed = 0; save(); updateTimerUI(); updateMetaBar(); renderKanban(); }
+function toggleTimer() { if (state.timer.running) stopTimer(); else if (state.timer.issueId) startTimer(); }
+function tickTimer() { state.timer.elapsed = Math.floor((Date.now() - state.timer.start) / 1000); updateTimerUI(); }
+function updateTimerUI() {
+  var s = state.timer.elapsed;
+  document.getElementById('strip-time').textContent = fmtDur(s);
+  document.getElementById('strip-time').className = 'strip-time' + (state.timer.running ? ' running' : '');
+  document.getElementById('active-strip').className = 'active-strip' + (state.timer.running ? ' running' : '');
+  var btn = document.getElementById('strip-btn');
+  if (state.timer.running) { btn.style.cssText = 'background:var(--stop);color:#fff;border-color:var(--stop);font-weight:700;min-width:96px'; btn.textContent = '⏹️ STOP'; }
+  else { btn.style.cssText = 'min-width:96px'; btn.textContent = '▶️ Iniciar'; }
+  if (state.timer.issueId) { var iss = state.issues.find(function (i) { return i.id === state.timer.issueId; }); if (iss) { document.getElementById('strip-title').textContent = '#' + (iss.num || '?') + ' ' + (iss.titulo || iss.topico); document.getElementById('strip-title').className = 'strip-title'; } }
+  else { document.getElementById('strip-title').textContent = 'Nenhum tópico em andamento'; document.getElementById('strip-title').className = 'strip-title placeholder'; }
+  updateMetaBar();
+}
+
+function checkReviewBanner() { var due = state.questoes.filter(function (q) { return q.dueDate <= Date.now(); }).length; var b = document.getElementById('review-banner'); if (due > 0) { document.getElementById('review-banner-text').textContent = '🔴 ' + due + ' questão' + (due > 1 ? 's' : '') + ' vencida' + (due > 1 ? 's' : '') + '!'; b.style.display = 'flex'; } else b.style.display = 'none'; }
+function saveMetaDiaria() { var v = parseFloat(document.getElementById('cfg-meta-horas').value); if (!isNaN(v) && v > 0) { state.metaDiaria = v; save(); updateMetaBar(); showToast('✅ Meta salva!', 'success'); } }
+function hojeStudiedSecs() { var t = new Date(); t.setHours(0, 0, 0, 0); return state.sessions.filter(function (s) { return s.date >= t.getTime(); }).reduce(function (a, s) { return a + s.duration; }, 0) + (state.timer.running ? state.timer.elapsed : 0); }
+function updateMetaBar() { var meta = state.metaDiaria || 4; var studied = hojeStudiedSecs() / 3600; var pct = Math.min(100, Math.round(studied / meta * 100)); document.getElementById('meta-bar').style.width = pct + '%'; document.getElementById('meta-bar').style.background = pct >= 100 ? 'var(--green)' : pct >= 60 ? 'var(--amber-text)' : 'var(--blue)'; document.getElementById('meta-label').textContent = 'Meta: ' + studied.toFixed(1) + '/' + meta + 'h'; }
+
+function renderTimesheet() {
+  var wrap = document.getElementById('ts-wrap');
+  var allS = state.sessions.slice().sort(function (a, b) { return b.date - a.date; });
+  if (!allS.length) { wrap.innerHTML = '<div class="ts-empty">⏱️<br><br>Nenhuma sessão registrada.</div>'; return; }
+  var now = new Date();
+  var weekStart = getWeekStart(now), weekEnd = getWeekEnd(weekStart);
+  var weekSecs = allS.filter(function (s) { return s.date >= weekStart && s.date < weekEnd; }).reduce(function (a, s) { return a + s.duration; }, 0);
+  var wS = new Date(weekStart), wE = new Date(weekEnd - 1);
+  var ds = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], ms = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  var weekLabel = ds[wS.getDay()] + ' ' + wS.getDate() + '/' + ('0' + (wS.getMonth() + 1)).slice(-2) + ' – ' + ds[wE.getDay()] + ' ' + wE.getDate() + '/' + ('0' + (wE.getMonth() + 1)).slice(-2);
+  var monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime(), yearStart = new Date(now.getFullYear(), 0, 1).getTime();
+  var monthSecs = allS.filter(function (s) { return s.date >= monthStart; }).reduce(function (a, s) { return a + s.duration; }, 0);
+  var yearSecs = allS.filter(function (s) { return s.date >= yearStart; }).reduce(function (a, s) { return a + s.duration; }, 0);
+  var byDay = {}; allS.forEach(function (s) { var d = new Date(s.date); d.setHours(0, 0, 0, 0); var k = d.getTime(); if (!byDay[k]) byDay[k] = []; byDay[k].push(s); });
+  var html = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--border);background:var(--bg2)">'
+    + '<div style="padding:14px 20px;border-right:1px solid var(--border)"><div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:2px">Esta semana</div><div style="font-size:10px;color:var(--text3);margin-bottom:4px">' + weekLabel + '</div><div style="font-size:22px;font-weight:700">' + fmtDur(weekSecs) + '</div></div>'
+    + '<div style="padding:14px 20px;border-right:1px solid var(--border)"><div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:4px">' + ms[now.getMonth()] + ' ' + now.getFullYear() + '</div><div style="font-size:22px;font-weight:700">' + fmtDur(monthSecs) + '</div></div>'
+    + '<div style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:4px">' + now.getFullYear() + ' (ano)</div><div style="font-size:22px;font-weight:700">' + fmtDur(yearSecs) + '</div></div><button id="btn-nova-sessao-ts" class="primary" style="font-size:12px;white-space:nowrap">➕ Nova sessão</button></div></div>';
+  Object.keys(byDay).sort(function (a, b) { return b - a; }).forEach(function (key) {
+    var sessions = byDay[key]; var dayTotal = sessions.reduce(function (a, s) { return a + s.duration; }, 0);
+    var byMat = {}; sessions.forEach(function (s) { var iss = state.issues.find(function (i) { return i.id === s.issueId; }); var mat = iss ? iss.materia : 'Outros'; if (!byMat[mat]) byMat[mat] = 0; byMat[mat] += s.duration; });
+    var matSorted = Object.entries(byMat).sort(function (a, b) { return b[1] - a[1]; }); var maxSecs = matSorted[0] ? matSorted[0][1] : 1;
+    html += '<div style="border-bottom:1px solid var(--border)"><div style="display:flex;align-items:stretch;background:var(--bg3);border-bottom:1px solid var(--border)"><div style="flex:1;padding:10px 20px"><div style="font-size:13px;font-weight:700">' + fmtDay(+key) + '</div></div><div style="padding:8px 20px;text-align:right;border-left:1px solid var(--border);min-width:160px"><div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:2px">Total</div><div style="font-size:24px;font-weight:800;color:var(--blue)">' + fmtDur(dayTotal) + '</div></div></div>'
+      + '<div style="padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border)"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;margin-bottom:8px">Por matéria</div><div style="display:flex;flex-direction:column;gap:5px">' + matSorted.map(function (entry) { var mat = entry[0], secs = entry[1]; var mi = matInfo(mat); var pct = Math.round(secs / maxSecs * 100), pctDia = Math.round(secs / dayTotal * 100); return '<div style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;background:' + mi.bg + ';color:' + mi.text + ';min-width:34px;text-align:center">' + mi.abbr + '</span><div style="flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden"><div style="height:6px;background:' + mi.bg + ';width:' + pct + '%;border-radius:3px;opacity:.85"></div></div><span style="font-size:12px;font-weight:700;min-width:60px;text-align:right">' + fmtDur(secs) + '</span><span style="font-size:11px;color:var(--text3);min-width:32px;text-align:right">' + pctDia + '%</span></div>'; }).join('') + '</div></div>'
+      + sessions.map(function (s, idx) { var iss = state.issues.find(function (i) { return i.id === s.issueId; }); var num = iss ? iss.num || '?' : '?'; var title = iss ? iss.titulo || iss.topico : '(removido)'; var mi = iss ? matInfo(iss.materia) : { abbr: '—', bg: '#94a3b8', text: '#fff' }; return '<div class="ts-entry"><span class="ts-num">#' + num + '</span><span class="ts-entry-title">' + title + '</span><span class="ts-tag" style="background:' + mi.bg + ';color:' + mi.text + ';border:none">' + mi.abbr + '</span><span class="ts-range">' + fmtTime(s.date - s.duration * 1000) + ' – ' + fmtTime(s.date) + '</span><span class="ts-dur">' + fmtDur(s.duration) + '</span><div class="ts-act">' + (iss ? '<button class="ts-btn-resume" data-issid="' + iss.id + '">▶️</button>' : '') + '<button class="ts-btn-edit" data-idx="' + idx + '" data-daykey="' + key + '">✏️</button><button class="ts-btn-del" data-idx="' + idx + '" data-daykey="' + key + '" style="color:var(--red-text)">🗑️</button></div></div>'; }).join('')
+      + '<div style="padding:8px 16px;background:var(--bg2);border-top:1px dashed var(--border)"><button class="ts-btn-add-day" data-daykey="' + key + '" style="font-size:12px;border-style:dashed;width:100%;color:var(--text3)">➕ Adicionar sessão neste dia</button></div></div>';
+  });
+  wrap.innerHTML = html;
+  wrap.addEventListener('click', function (e) { var btn = e.target.closest('button'); if (!btn) return; if (btn.classList.contains('ts-btn-resume')) { selectTimer(btn.dataset.issid); showView('kanban'); } else if (btn.classList.contains('ts-btn-edit')) { openEditSessao(+btn.dataset.idx, +btn.dataset.daykey); } else if (btn.classList.contains('ts-btn-del')) { deleteSessionByIdx(+btn.dataset.idx, +btn.dataset.daykey); } else if (btn.classList.contains('ts-btn-add-day')) { openNewSessao(+btn.dataset.daykey); } else if (btn.id === 'btn-nova-sessao-ts') { openNewSessao(); } });
+}
+function deleteSessionByIdx(idx, dayKey) { var d = new Date(dayKey); d.setHours(0, 0, 0, 0); var next = d.getTime() + 86400000; var inDay = state.sessions.filter(function (s) { return s.date >= d.getTime() && s.date < next; }).sort(function (a, b) { return b.date - a.date; }); if (!inDay[idx]) return; var t = inDay[idx]; var si = state.sessions.findIndex(function (s) { return s.issueId === t.issueId && s.date === t.date && s.duration === t.duration; }); if (si > -1) state.sessions.splice(si, 1); save(); renderTimesheet(); renderKanban(); }
+function openNewSessao(dayKeyMs) { var d = dayKeyMs ? new Date(dayKeyMs) : new Date(); document.getElementById('modal-sessao-title').textContent = 'Adicionar Sessão Manual'; document.getElementById('sess-edit-key').value = ''; document.getElementById('sess-erro').style.display = 'none'; document.getElementById('sess-issue').innerHTML = state.issues.map(function (i) { return '<option value="' + i.id + '">#' + (i.num || '?') + ' ' + i.topico + ' [' + matInfo(i.materia).abbr + ']</option>'; }).join(''); document.getElementById('sess-data').value = d.toISOString().slice(0, 10); document.getElementById('sess-inicio').value = '08:00'; document.getElementById('sess-fim').value = '09:00'; calcSessaoDuracao(); openModal('modal-sessao'); }
+function openEditSessao(idx, dayKey) { var d = new Date(dayKey); d.setHours(0, 0, 0, 0); var next = d.getTime() + 86400000; var inDay = state.sessions.filter(function (s) { return s.date >= d.getTime() && s.date < next; }).sort(function (a, b) { return b.date - a.date; }); var s = inDay[idx]; if (!s) return; document.getElementById('modal-sessao-title').textContent = 'Editar Sessão'; document.getElementById('sess-edit-key').value = JSON.stringify({ idx: idx, dayKey: dayKey }); document.getElementById('sess-erro').style.display = 'none'; document.getElementById('sess-issue').innerHTML = state.issues.map(function (i) { return '<option value="' + i.id + '">#' + (i.num || '?') + ' ' + i.topico + ' [' + matInfo(i.materia).abbr + ']</option>'; }).join(''); var startDate = new Date(s.date - s.duration * 1000), endDate = new Date(s.date); document.getElementById('sess-data').value = startDate.toISOString().slice(0, 10); document.getElementById('sess-inicio').value = String(startDate.getHours()).padStart(2, '0') + ':' + String(startDate.getMinutes()).padStart(2, '0'); document.getElementById('sess-fim').value = String(endDate.getHours()).padStart(2, '0') + ':' + String(endDate.getMinutes()).padStart(2, '0'); document.getElementById('sess-issue').value = s.issueId || ''; calcSessaoDuracao(); openModal('modal-sessao'); }
+function calcSessaoDuracao() { var data = document.getElementById('sess-data').value, ini = document.getElementById('sess-inicio').value, fim = document.getElementById('sess-fim').value, el = document.getElementById('sess-dur-calc'), err = document.getElementById('sess-erro'); if (!data || !ini || !fim) { el.textContent = '—'; return 0; } var startMs = new Date(data + 'T' + ini).getTime(), endMs = new Date(data + 'T' + fim).getTime(), dur = Math.floor((endMs - startMs) / 1000); if (dur <= 0) { el.textContent = '⚠️ Inválido'; el.style.color = 'var(--red-text)'; err.textContent = 'Fim deve ser após início.'; err.style.display = 'block'; return 0; } el.textContent = fmtDur(dur); el.style.color = 'var(--blue)'; err.style.display = 'none'; return dur; }
+function salvarSessao() { var issueId = document.getElementById('sess-issue').value, data = document.getElementById('sess-data').value, ini = document.getElementById('sess-inicio').value, fim = document.getElementById('sess-fim').value; if (!issueId || !data || !ini || !fim) { showToast('⚠️ Preencha todos os campos.', 'error'); return; } var startMs = new Date(data + 'T' + ini).getTime(), endMs = new Date(data + 'T' + fim).getTime(), dur = Math.floor((endMs - startMs) / 1000); if (dur <= 0) { showToast('⚠️ Horário inválido.', 'error'); return; } var editKey = document.getElementById('sess-edit-key').value; if (editKey) { var parsed = JSON.parse(editKey), idx = parsed.idx, dayKey = parsed.dayKey; var d = new Date(dayKey); d.setHours(0, 0, 0, 0); var next = d.getTime() + 86400000; var inDay = state.sessions.filter(function (s) { return s.date >= d.getTime() && s.date < next; }).sort(function (a, b) { return b.date - a.date; }); var target = inDay[idx]; if (target) { var si = state.sessions.findIndex(function (s) { return s.issueId === target.issueId && s.date === target.date && s.duration === target.duration; }); if (si > -1) state.sessions[si] = { issueId: issueId, duration: dur, date: endMs }; } showToast('✅ Sessão atualizada!', 'success'); } else { state.sessions.push({ issueId: issueId, duration: dur, date: endMs }); showToast('✅ Sessão adicionada!', 'success'); } save(); closeModal('modal-sessao'); renderTimesheet(); renderKanban(); }
+
+function updateIssueOptions() { var mat = document.getElementById('q-materia').value; document.getElementById('q-issue').innerHTML = '<option value="">— Opcional —</option>' + state.issues.filter(function (i) { return i.materia === mat; }).map(function (i) { return '<option value="' + i.id + '">#' + (i.num || '?') + ' ' + i.topico + '</option>'; }).join(''); updateIssuePreview(); }
+function updateIssuePreview() { var id = document.getElementById('q-issue').value, prev = document.getElementById('q-issue-preview'); if (!id) { prev.style.display = 'none'; return; } var iss = state.issues.find(function (i) { return i.id === id; }); if (!iss) { prev.style.display = 'none'; return; } prev.style.display = 'block'; prev.innerHTML = '<b>#' + (iss.num || '?') + ' ' + iss.topico + '</b>'; }
+function renderQuestoes() { var list = document.getElementById('questoes-list'); if (!state.questoes.length) { list.innerHTML = '<div style="text-align:center;color:var(--text2);padding:40px 0">Nenhuma questão.</div>'; return; } list.innerHTML = state.questoes.slice().reverse().map(function (q) { var peso = getPeso(q.materia); return '<div class="fc-card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap">' + matTag(q.materia) + weightLabel(peso) + '<span style="font-size:11px;color:var(--text3)">' + q.banca + ' · ' + new Date(q.date).toLocaleDateString('pt-BR') + '</span></div><div style="font-size:13px;line-height:1.5">' + q.enunciado + '</div></div><div style="display:flex;gap:4px;flex-shrink:0"><button class="q-edit-btn" data-qid="' + q.id + '" style="font-size:11px;padding:3px 8px">✏️</button><button class="q-del-btn" data-qid="' + q.id + '" style="font-size:11px;padding:3px 8px;background:var(--red-bg);color:var(--red-text);border-color:var(--red-text)">🗑️</button></div></div>' + (q.meuErro ? '<div style="font-size:12px;color:var(--amber-text);margin-bottom:4px">⚠️ ' + q.meuErro + '</div>' : '') + '<div style="font-size:12px;color:var(--text2);margin-bottom:6px"><b>Gabarito:</b> ' + (q.gabarito || '—') + '</div><div style="margin-top:8px"><span class="chip" style="color:var(--red-text)">🔁 ' + new Date(q.dueDate).toLocaleDateString('pt-BR') + '</span></div></div>'; }).join(''); list.querySelectorAll('.q-edit-btn').forEach(function (btn) { btn.addEventListener('click', function () { openEditQuestao(btn.dataset.qid); }); }); list.querySelectorAll('.q-del-btn').forEach(function (btn) { btn.addEventListener('click', function () { deleteQuestao(btn.dataset.qid); }); }); }
+function openNewQuestao() { ['q-enunciado', 'q-gabarito', 'q-meu-erro'].forEach(function (id) { document.getElementById(id).value = ''; }); document.getElementById('q-materia').selectedIndex = 0; document.getElementById('q-banca').selectedIndex = 0; document.getElementById('q-edit-id').value = ''; document.getElementById('modal-questao-title').textContent = 'Registrar Questão'; document.getElementById('q-warn-box').style.display = 'block'; document.getElementById('q-issue-preview').style.display = 'none'; updateIssueOptions(); openModal('modal-questao'); }
+function openEditQuestao(id) { var q = state.questoes.find(function (x) { return x.id === id; }); if (!q) return; document.getElementById('q-enunciado').value = q.enunciado || ''; document.getElementById('q-gabarito').value = q.gabarito || ''; document.getElementById('q-meu-erro').value = q.meuErro || ''; document.getElementById('q-materia').value = q.materia; document.getElementById('q-banca').value = q.banca; document.getElementById('q-edit-id').value = q.id; document.getElementById('modal-questao-title').textContent = 'Editar Questão'; document.getElementById('q-warn-box').style.display = 'none'; updateIssueOptions(); document.getElementById('q-issue').value = q.issueId || ''; updateIssuePreview(); openModal('modal-questao'); }
+function saveQuestao() { var enunciado = document.getElementById('q-enunciado').value.trim(); if (!enunciado) return; var materia = document.getElementById('q-materia').value, peso = getPeso(materia), editId = document.getElementById('q-edit-id').value; var obj = { enunciado: enunciado, gabarito: document.getElementById('q-gabarito').value.trim(), meuErro: document.getElementById('q-meu-erro').value.trim(), materia: materia, banca: document.getElementById('q-banca').value, issueId: document.getElementById('q-issue').value || null }; if (editId) { var idx = state.questoes.findIndex(function (q) { return q.id === editId; }); if (idx > -1) state.questoes[idx] = Object.assign({}, state.questoes[idx], obj); } else { state.questoes.push(Object.assign({ id: 'q' + state.nextId++ }, obj, { date: Date.now(), interval: Math.max(1, Math.round(1 / peso * 3 + 0.5)), easeFactor: 2.5, dueDate: Date.now(), reviewCount: 0, peso: peso })); } save(); closeModal('modal-questao'); renderQuestoes(); }
+function deleteQuestao(id) { state.questoes = state.questoes.filter(function (q) { return q.id !== id; }); save(); renderQuestoes(); }
+
+function urgencyScore(q) { var peso = getPeso(q.materia), overdue = Math.max(0, Date.now() - q.dueDate); return q.dueDate / (peso * peso) - overdue * peso; }
+function renderFlashcards() {
+  var all = state.questoes, due = all.filter(function (q) { return q.dueDate <= Date.now(); });
+  document.getElementById('fc-stats').innerHTML = '<div class="stat-card"><div class="stat-num">' + all.length + '</div><div class="stat-label">Total</div></div><div class="stat-card"><div class="stat-num" style="color:var(--stop)">' + due.length + '</div><div class="stat-label">Vencidas</div></div><div class="stat-card"><div class="stat-num" style="color:var(--amber-text)">' + all.filter(function (q) { return q.reviewCount === 0; }).length + '</div><div class="stat-label">Nunca revisadas</div></div><div class="stat-card"><div class="stat-num" style="color:var(--blue)">' + all.filter(function (q) { return q.reviewCount > 0; }).length + '</div><div class="stat-label">Revisadas</div></div>';
+  document.getElementById('fc-due-count').textContent = due.length ? (due.length + ' vencidas') : 'Em dia ✓';
+  if (!all.length) { document.getElementById('fc-queue').innerHTML = '<div style="text-align:center;color:var(--text2);padding:40px 0">Nenhuma questão.</div>'; return; }
+  var sorted = all.slice().sort(function (a, b) { var ad = a.dueDate <= Date.now(), bd = b.dueDate <= Date.now(); if (ad && !bd) return -1; if (!ad && bd) return 1; return urgencyScore(a) - urgencyScore(b); });
+  var queue = document.getElementById('fc-queue');
+  queue.innerHTML = sorted.map(function (q) { var isDue = q.dueDate <= Date.now(), peso = getPeso(q.materia), iss = q.issueId ? state.issues.find(function (i) { return i.id === q.issueId; }) : null; return '<div class="' + (isDue && peso >= 4 ? 'fc-card critical' : isDue ? 'fc-card due' : 'fc-card') + '" id="fc-' + q.id + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + matTag(q.materia) + weightLabel(peso) + (isDue ? '<span style="font-size:10px;font-weight:700;background:var(--red-bg);color:var(--red-text);padding:2px 7px;border-radius:3px">REVISAR AGORA</span>' : '') + '</div><span style="font-size:11px;color:var(--text3)">' + q.banca + ' · ' + (q.reviewCount || 0) + 'x</span></div><div style="font-size:14px;line-height:1.6;margin-bottom:6px">' + q.enunciado + '</div>' + (q.meuErro ? '<div style="font-size:12px;color:var(--amber-text);margin-bottom:6px">⚠️ ' + q.meuErro + '</div>' : '') + (iss ? '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:var(--radius);padding:4px 8px;margin-bottom:6px">📖 <b>' + iss.topico + '</b></div>' : '') + '<div class="fc-answer" id="ans-' + q.id + '">' + (q.gabarito || '(sem gabarito)') + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="fc-toggle-btn" data-qid="' + q.id + '">👁️ Gabarito</button>' + (isDue ? '<button class="fc-review-btn btn-easy" data-qid="' + q.id + '" data-q="2">✅ Dominei</button><button class="fc-review-btn btn-hard" data-qid="' + q.id + '" data-q="1">⚠️ Difícil</button><button class="fc-review-btn btn-wrong" data-qid="' + q.id + '" data-q="0">❌ Errei</button>' : '<span style="font-size:11px;color:var(--text2)">📅 ' + new Date(q.dueDate).toLocaleDateString('pt-BR') + '</span>') + '</div></div>'; }).join('');
+  queue.querySelectorAll('.fc-toggle-btn').forEach(function (btn) { btn.addEventListener('click', function () { document.getElementById('ans-' + btn.dataset.qid).classList.toggle('show'); }); });
+  queue.querySelectorAll('.fc-review-btn').forEach(function (btn) { btn.addEventListener('click', function () { reviewCard(btn.dataset.qid, +btn.dataset.q); }); });
+}
+function reviewCard(id, quality) { var q = state.questoes.find(function (x) { return x.id === id; }); if (!q) return; var peso = getPeso(q.materia); q.reviewCount = (q.reviewCount || 0) + 1; if (quality === 0) { q.interval = 1; q.easeFactor = Math.max(1.3, (q.easeFactor || 2.5) - .2); } else if (quality === 1) { q.interval = Math.max(1, Math.round((q.interval || 1) * 1.2)); q.easeFactor = Math.max(1.3, (q.easeFactor || 2.5) - .1); } else { q.interval = q.reviewCount === 1 ? 1 : Math.round((q.interval || 1) * (q.easeFactor || 2.5)); q.easeFactor = Math.min(3.5, (q.easeFactor || 2.5) + .1); } var pf = [1, 1, .85, .70, .55, .40][Math.min(5, peso)]; q.interval = Math.max(1, Math.round(q.interval * pf)); q.dueDate = Date.now() + q.interval * 86400000; save(); renderFlashcards(); }
+
+function sprintStatus(sp) { var now = Date.now(), start = new Date(sp.inicio).getTime(), end = new Date(sp.fim).getTime() + 86400000; if (now < start) return 'upcoming'; if (now > end) return 'past'; return 'active-sprint'; }
+function openNewSprint() { document.getElementById('sp-nome').value = ''; document.getElementById('sp-objetivo').value = ''; document.getElementById('sp-inicio').value = new Date().toISOString().slice(0, 10); var fim = new Date(); fim.setDate(fim.getDate() + 14); document.getElementById('sp-fim').value = fim.toISOString().slice(0, 10); document.getElementById('sp-horas').value = ''; document.getElementById('sp-edit-id').value = ''; document.getElementById('modal-sprint-title').textContent = 'Nova Sprint'; openModal('modal-sprint'); }
+function editSprint(id) { var sp = state.sprints.find(function (s) { return s.id === id; }); if (!sp) return; document.getElementById('sp-nome').value = sp.nome; document.getElementById('sp-objetivo').value = sp.objetivo || ''; document.getElementById('sp-inicio').value = sp.inicio; document.getElementById('sp-fim').value = sp.fim; document.getElementById('sp-horas').value = sp.horas || ''; document.getElementById('sp-edit-id').value = sp.id; document.getElementById('modal-sprint-title').textContent = 'Editar Sprint'; openModal('modal-sprint'); }
+function saveSprint() { var nome = document.getElementById('sp-nome').value.trim(); if (!nome) return; var editId = document.getElementById('sp-edit-id').value, obj = { nome: nome, objetivo: document.getElementById('sp-objetivo').value.trim(), inicio: document.getElementById('sp-inicio').value, fim: document.getElementById('sp-fim').value, horas: +document.getElementById('sp-horas').value || 0 }; if (editId) { var idx = state.sprints.findIndex(function (s) { return s.id === editId; }); if (idx > -1) state.sprints[idx] = Object.assign({}, state.sprints[idx], obj); } else { obj.id = 'sp' + state.nextId++; obj.created = Date.now(); state.sprints.push(obj); } save(); closeModal('modal-sprint'); refreshSprintSelects(); renderSprints(); }
+function deleteSprint(id) { if (!confirm('Excluir sprint?')) return; state.sprints = state.sprints.filter(function (s) { return s.id !== id; }); state.issues.forEach(function (i) { if (i.sprintId === id) i.sprintId = null; }); save(); refreshSprintSelects(); renderSprints(); }
+function renderSprints() {
+  var list = document.getElementById('sprint-list');
+  if (!state.sprints.length) { list.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text2)">🏃 Nenhuma sprint.</div>'; return; }
+  list.innerHTML = state.sprints.slice().sort(function (a, b) { return new Date(b.inicio) - new Date(a.inicio); }).map(function (sp) {
+    var st = sprintStatus(sp), issues = state.issues.filter(function (i) { return i.sprintId === sp.id; }), done = issues.filter(function (i) { return i.status === 'done'; }).length, pct = issues.length ? Math.round(done / issues.length * 100) : 0, spSecs = issues.reduce(function (a, i) { return a + sessionSecs(i.id); }, 0);
+    var stLabel = { 'active-sprint': '🟢 Em andamento', upcoming: '🔵 Futura', past: '⚫ Concluída' }[st] || '';
+    return '<div class="sprint-card ' + st + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><div><div style="font-size:15px;font-weight:700">' + sp.nome + '</div><div style="font-size:11px;color:var(--text2);margin-top:2px">' + stLabel + ' · ' + sp.inicio + ' → ' + sp.fim + (sp.horas ? ' · Meta: ' + sp.horas + 'h' : '') + '</div></div><div style="display:flex;gap:4px"><button class="sp-edit-btn" data-spid="' + sp.id + '" style="font-size:12px">✏️</button><button class="sp-del-btn" data-spid="' + sp.id + '" style="font-size:12px;color:var(--red-text)">🗑️</button></div></div>' + (sp.objetivo ? '<div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-style:italic">🎯 ' + sp.objetivo + '</div>' : '') + '<div style="display:flex;gap:16px;font-size:12px;margin-bottom:8px"><span>📋 <b>' + issues.length + '</b></span><span>✅ <b>' + done + '</b></span><span>⏱️ <b>' + (spSecs / 3600).toFixed(1) + 'h</b></span></div><div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-bottom:8px"><div style="height:6px;background:var(--green);border-radius:3px;width:' + pct + '%"></div></div>' + (issues.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' + issues.slice(0, 6).map(function (i) { return '<span class="sp-issue-link" data-issid="' + i.id + '" style="font-size:10px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:2px 6px;cursor:pointer">#' + (i.num || '?') + ' ' + i.topico.slice(0, 20) + '…</span>'; }).join('') + (issues.length > 6 ? '<span style="font-size:10px;color:var(--text3)">+' + (issues.length - 6) + '</span>' : '') + '</div>' : '') + '</div>';
+  }).join('');
+  list.querySelectorAll('.sp-edit-btn').forEach(function (btn) { btn.addEventListener('click', function () { editSprint(btn.dataset.spid); }); });
+  list.querySelectorAll('.sp-del-btn').forEach(function (btn) { btn.addEventListener('click', function () { deleteSprint(btn.dataset.spid); }); });
+  list.querySelectorAll('.sp-issue-link').forEach(function (el) { el.addEventListener('click', function () { openCardDetail(el.dataset.issid); }); });
+}
+
+function switchCfgTab(tab) { ['pesos', 'cores', 'lotes'].forEach(function (t) { var panel = document.getElementById('cfg-tab-' + t), btn = document.getElementById('cfg-tab-btn-' + t); if (!panel || !btn) return; panel.style.display = t === tab ? 'block' : 'none'; btn.style.borderBottom = t === tab ? '3px solid var(--blue)' : '3px solid transparent'; btn.style.color = t === tab ? 'var(--blue)' : 'var(--text2)'; btn.style.fontWeight = t === tab ? '700' : '500'; }); if (tab === 'cores') renderCores(); if (tab === 'lotes') renderLotePanel(); }
+function renderConfig() { document.getElementById('cfg-meta-horas').value = state.metaDiaria || 4; document.getElementById('cfg-list').innerHTML = MAT_LIST.map(function (m) { var mi = matInfo(m), p = getPeso(m); return '<div class="cfg-row"><div class="cfg-mat">' + matTag(m) + '<span>' + m + '</span></div><div class="stars" id="stars-' + mi.abbr + '">' + [1, 2, 3, 4, 5].map(function (i) { return '<span class="star' + (i <= p ? ' on' : '') + '" data-mat="' + m + '" data-val="' + i + '">★</span>'; }).join('') + '</div><div class="cfg-desc" id="cfg-desc-' + mi.abbr + '">' + pesoLabel(p) + '</div></div>'; }).join(''); document.querySelectorAll('.star').forEach(function (s) { s.addEventListener('click', function () { setStar(s.dataset.mat, +s.dataset.val); }); }); switchCfgTab('pesos'); }
+function pesoLabel(p) { return ['', 'Mínimo', 'Baixo', 'Médio', 'Alto', 'Máximo'][p] || ''; }
+function setStar(mat, val) { state.pesos[mat] = val; var mi = matInfo(mat); document.querySelectorAll('.star[data-mat="' + mat + '"]').forEach(function (s) { s.classList.toggle('on', +s.dataset.val <= val); }); var desc = document.getElementById('cfg-desc-' + mi.abbr); if (desc) desc.textContent = pesoLabel(val); }
+function saveConfig() { save(); showToast('✅ Pesos salvos!', 'success'); }
+function resetConfig() { state.pesos = {}; save(); renderConfig(); }
+function renderCores() { var list = document.getElementById('cfg-cores-list'); if (!list) return; list.innerHTML = MAT_LIST.map(function (m) { var base = MATERIAS[m], bg = state.coresBg[m] || base.bg, tx = state.coresTx[m] || base.text, abbr = base.abbr; return '<div class="cfg-row" style="gap:10px;align-items:center"><div class="cfg-mat" style="flex:1;min-width:0"><span style="display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:' + bg + ';color:' + tx + '" id="prev-' + abbr + '">' + abbr + '</span><span style="font-size:13px">' + m + '</span></div><div style="display:flex;align-items:center;gap:10px;flex-shrink:0"><div style="text-align:center"><div style="font-size:10px;color:var(--text3);margin-bottom:3px">Fundo</div><input type="color" value="' + bg + '" data-mat="' + m + '" data-tipo="bg" class="cor-picker" style="width:36px;height:28px;padding:1px;border:1px solid var(--border);border-radius:4px;cursor:pointer"></div><div style="text-align:center"><div style="font-size:10px;color:var(--text3);margin-bottom:3px">Texto</div><input type="color" value="' + (tx === '#fff' ? '#ffffff' : tx) + '" data-mat="' + m + '" data-tipo="tx" class="cor-picker" style="width:36px;height:28px;padding:1px;border:1px solid var(--border);border-radius:4px;cursor:pointer"></div><button class="cor-reset-btn" data-mat="' + m + '" style="font-size:11px;padding:2px 8px">↩️</button></div></div>'; }).join(''); list.querySelectorAll('.cor-picker').forEach(function (inp) { inp.addEventListener('input', function () { var mat = inp.dataset.mat, tipo = inp.dataset.tipo; if (tipo === 'bg') state.coresBg[mat] = inp.value; else state.coresTx[mat] = inp.value; var abbr = MATERIAS[mat] ? MATERIAS[mat].abbr : mat.slice(0, 3).toUpperCase(); var prev = document.getElementById('prev-' + abbr); if (prev) { prev.style.background = state.coresBg[mat] || MATERIAS[mat].bg; prev.style.color = state.coresTx[mat] || MATERIAS[mat].text; } }); }); list.querySelectorAll('.cor-reset-btn').forEach(function (btn) { btn.addEventListener('click', function () { var mat = btn.dataset.mat; delete state.coresBg[mat]; delete state.coresTx[mat]; renderCores(); }); }); }
+function saveCores() { save(); showToast('✅ Cores salvas!', 'success'); renderKanban(); }
+function resetCores() { state.coresBg = {}; state.coresTx = {}; save(); renderCores(); renderKanban(); }
+function renderLotePanel() { var opts = MAT_LIST.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join(''); document.getElementById('lote-de').innerHTML = '<option value="">Todas as matérias</option>' + opts; document.getElementById('lote-para').innerHTML = opts; document.getElementById('del-mat').innerHTML = '<option value="">Todas</option>' + opts; document.getElementById('del-status').innerHTML = '<option value="">Todas</option>' + COLS.map(function (c) { return '<option value="' + c.id + '">' + c.label + '</option>'; }).join(''); renderLoteIssues(); renderDeleteIssues(); }
+function renderLoteIssues() { var de = document.getElementById('lote-de'), list = document.getElementById('lote-issues-list'); if (!de || !list) return; var issues = state.issues.filter(function (i) { return !de.value || i.materia === de.value; }); if (!issues.length) { list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text3);font-size:13px">Nenhuma issue.</div>'; return; } list.innerHTML = issues.map(function (i) { return '<div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;background:var(--bg2)"><input type="checkbox" class="lote-chk" data-id="' + i.id + '" style="width:auto;cursor:pointer"><span style="font-weight:700;color:var(--text3);min-width:24px">#' + (i.num || '?') + '</span><span style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + i.topico + '</span>' + matTag(i.materia, true) + '</div>'; }).join(''); document.getElementById('lote-select-all').checked = false; }
+function renderDeleteIssues() { var mat = document.getElementById('del-mat') ? document.getElementById('del-mat').value : '', status = document.getElementById('del-status') ? document.getElementById('del-status').value : '', search = (document.getElementById('del-search') ? document.getElementById('del-search').value : '').toLowerCase(), list = document.getElementById('del-issues-list'); if (!list) return; var issues = state.issues.filter(function (i) { if (mat && i.materia !== mat) return false; if (status && i.status !== status) return false; if (search && !i.topico.toLowerCase().includes(search)) return false; return true; }); if (!issues.length) { list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text3);font-size:13px">Nenhuma issue.</div>'; return; } list.innerHTML = issues.map(function (i) { return '<div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;background:var(--bg2)"><input type="checkbox" class="del-chk" data-id="' + i.id + '" style="width:auto;cursor:pointer"><span style="font-weight:700;color:var(--text3);min-width:24px">#' + (i.num || '?') + '</span><span style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + i.topico + '</span>' + matTag(i.materia, true) + '</div>'; }).join(''); document.getElementById('del-select-all').checked = false; }
+function aplicarTrocaMateria() { var para = document.getElementById('lote-para').value; if (!para) { showToast('⚠️ Selecione a nova matéria.', 'error'); return; } var ids = Array.from(document.querySelectorAll('.lote-chk:checked')).map(function (c) { return c.dataset.id; }); if (!ids.length) { showToast('⚠️ Selecione ao menos uma issue.', 'error'); return; } if (!confirm('Trocar matéria de ' + ids.length + ' issue(s)?')) return; ids.forEach(function (id) { var iss = state.issues.find(function (i) { return i.id === id; }); if (iss) { iss.materia = para; iss.titulo = iss.topico + ' — ' + para; } }); save(); renderLoteIssues(); renderKanban(); showToast('✅ ' + ids.length + ' issue(s) atualizadas!', 'success'); }
+function aplicarExclusao() { var ids = Array.from(document.querySelectorAll('.del-chk:checked')).map(function (c) { return c.dataset.id; }); if (!ids.length) { showToast('⚠️ Selecione ao menos uma issue.', 'error'); return; } if (!confirm('⚠️ Excluir ' + ids.length + ' issue(s) permanentemente?')) return; state.issues = state.issues.filter(function (i) { return !ids.includes(i.id); }); save(); renderDeleteIssues(); renderKanban(); showToast('🗑️ ' + ids.length + ' issue(s) excluídas.', 'info'); }
+
+function renderDashboard() { var dash = document.getElementById('dashboard-content'); var materias = Array.from(new Set(state.issues.map(function (i) { return i.materia; }))); var hoursMap = {}; state.issues.forEach(function (iss) { hoursMap[iss.materia] = (hoursMap[iss.materia] || 0) + sessionSecs(iss.id); }); var totalH = Object.values(hoursMap).reduce(function (a, b) { return a + b; }, 0) / 3600, done = state.issues.filter(function (i) { return i.status === 'done'; }).length, pct = state.issues.length ? Math.round(done / state.issues.length * 100) : 0; var today = new Date(); today.setHours(0, 0, 0, 0); var streak = 0; for (var i = 0; i < 30; i++) { var d = today.getTime() - i * 86400000; if (state.sessions.some(function (s) { return s.date >= d && s.date < d + 86400000; })) streak++; else if (i > 0) break; } var due = state.questoes.filter(function (q) { return q.dueDate <= Date.now(); }).length; dash.innerHTML = '<div class="dash-grid" style="grid-template-columns:repeat(4,1fr)"><div class="stat-card"><div class="stat-num">' + totalH.toFixed(1) + 'h</div><div class="stat-label">Horas</div></div><div class="stat-card"><div class="stat-num">' + pct + '%</div><div class="stat-label">Concluídos</div></div><div class="stat-card"><div class="stat-num" style="color:var(--amber-text)">' + streak + '🔥</div><div class="stat-label">Streak</div></div><div class="stat-card"><div class="stat-num" style="color:' + (due > 0 ? 'var(--red-text)' : 'var(--green)') + '">' + due + '</div><div class="stat-label">Rev. vencidas</div></div></div><div class="dash-grid"><div class="dash-card"><h2>Progresso por matéria</h2>' + (materias.length ? materias.map(function (m) { var iss = state.issues.filter(function (i) { return i.materia === m; }), avg = iss.length ? Math.round(iss.reduce(function (a, i) { return a + (i.prog || 0); }, 0) / iss.length) : 0; return '<div class="prog-row mat-detail-row" data-mat="' + m + '">' + matTag(m, true) + '<span class="prog-label">' + (m.length > 18 ? m.slice(0, 16) + '…' : m) + '</span><div class="prog-bar"><div class="prog-fill" style="width:' + avg + '%"></div></div><span class="prog-pct">' + avg + '%</span></div>'; }).join('') : '<span style="color:var(--text3)">Sem dados</span>') + '</div><div class="dash-card"><h2>Horas por matéria</h2>' + (materias.length ? materias.map(function (m) { var h = (hoursMap[m] || 0) / 3600, mx = Math.max.apply(null, Object.values(hoursMap)) / 3600 || 1; return '<div class="prog-row">' + matTag(m, true) + '<span class="prog-label">' + (m.length > 18 ? m.slice(0, 16) + '…' : m) + '</span><div class="prog-bar"><div class="prog-fill" style="width:' + Math.round(h / mx * 100) + '%;background:var(--purple)"></div></div><span class="prog-pct">' + h.toFixed(1) + 'h</span></div>'; }).join('') : '') + '</div><div class="dash-card"><h2>Resumo</h2><div style="font-size:13px;line-height:2">Tópicos: <b>' + state.issues.length + '</b><br>Concluídos: <b>' + done + '</b><br>Questões: <b>' + state.questoes.length + '</b><br>Sprints: <b>' + state.sprints.length + '</b></div></div></div><div class="dash-card"><h2>Kanban</h2><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">' + COLS.map(function (col) { var n = state.issues.filter(function (i) { return i.status === col.id; }).length; return '<div style="flex:1;min-width:80px;text-align:center;background:var(--bg3);border-radius:var(--radius);padding:10px"><div style="font-size:22px;font-weight:700">' + n + '</div><div style="font-size:10px;color:' + col.color + ';font-weight:700;margin-top:2px;text-transform:uppercase">' + col.label + '</div></div>'; }).join('') + '</div></div>'; dash.querySelectorAll('.mat-detail-row').forEach(function (el) { el.addEventListener('click', function () { openMatDetail(el.dataset.mat); }); }); }
+function openMatDetail(mat) { var mi = matInfo(mat), issues = state.issues.filter(function (i) { return i.materia === mat; }), totalH = (issues.reduce(function (a, i) { return a + sessionSecs(i.id); }, 0) / 3600).toFixed(1), avg = issues.length ? Math.round(issues.reduce(function (a, i) { return a + (i.prog || 0); }, 0) / issues.length) : 0; document.getElementById('modal-mat-title').innerHTML = matTag(mat) + ' ' + mat; document.getElementById('modal-mat-body').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px"><div class="stat-card"><div class="stat-num">' + issues.length + '</div><div class="stat-label">Tópicos</div></div><div class="stat-card"><div class="stat-num">' + avg + '%</div><div class="stat-label">Progresso</div></div><div class="stat-card"><div class="stat-num">' + totalH + 'h</div><div class="stat-label">Horas</div></div></div><div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:260px;overflow-y:auto">' + (issues.length ? issues.map(function (i) { return '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer" data-issid="' + i.id + '" class="mat-iss-link"><span style="font-weight:700;color:var(--text3);min-width:24px">#' + (i.num || '?') + '</span><span style="flex:1">' + i.topico + '</span><span class="badge prio-' + i.prio + '">' + i.prio + '</span></div>'; }).join('') : '<div style="padding:16px;text-align:center;color:var(--text3)">Nenhum</div>') + '</div>'; document.querySelectorAll('.mat-iss-link').forEach(function (el) { el.addEventListener('click', function () { closeModal('modal-materia'); openCardDetail(el.dataset.issid); }); }); openModal('modal-materia'); }
+
+function calcXP() { var xp = 0; xp += state.issues.filter(function (i) { return i.status === 'done'; }).length * 50; xp += state.issues.filter(function (i) { return i.status === 'studying' || i.status === 'studied'; }).length * 10; xp += state.questoes.length * 15; xp += state.questoes.reduce(function (a, q) { return a + (q.reviewCount || 0); }, 0) * 5; xp += state.issues.reduce(function (a, i) { return a + (i.blurtingSessions || []).length * 20; }, 0); xp += state.issues.reduce(function (a, i) { return a + (i.feynmanSessions || []).length * 25; }, 0); xp += Math.floor(state.sessions.reduce(function (a, s) { return a + s.duration; }, 0) / 3600) * 10; xp += state.sprints.length * 30; return xp; }
+function xpToLevel(xp) { var level = 1, threshold = 200, total = 0; while (xp >= total + threshold) { total += threshold; level++; threshold = Math.round(threshold * 1.3); } return { level: level, current: xp - total, next: threshold }; }
+function calcStreak() { var today = new Date(); today.setHours(0, 0, 0, 0); var streak = 0; for (var i = 0; i < 30; i++) { var d = today.getTime() - i * 86400000; if (state.sessions.some(function (s) { return s.date >= d && s.date < d + 86400000; })) streak++; else if (i > 0) break; } return streak; }
+var BADGES = [{ id: 'b1', icon: '📌', label: 'Primeiro Passo', desc: '1 tópico', check: function (s) { return s.issues.length >= 1; } }, { id: 'b2', icon: '📚', label: 'Estudante', desc: '10 tópicos', check: function (s) { return s.issues.length >= 10; } }, { id: 'b3', icon: '🏆', label: 'Conquistador', desc: '1 concluído', check: function (s) { return s.issues.some(function (i) { return i.status === 'done'; }); } }, { id: 'b4', icon: '🧠', label: 'Memória Ativa', desc: '3 Blurtings', check: function (s) { return s.issues.reduce(function (a, i) { return a + (i.blurtingSessions || []).length; }, 0) >= 3; } }, { id: 'b5', icon: '🎓', label: 'Feynman', desc: '3 Feynmans', check: function (s) { return s.issues.reduce(function (a, i) { return a + (i.feynmanSessions || []).length; }, 0) >= 3; } }, { id: 'b6', icon: '❓', label: 'Caçador', desc: '10 questões', check: function (s) { return s.questoes.length >= 10; } }, { id: 'b7', icon: '🔁', label: 'Revisão', desc: '20 revisões', check: function (s) { return s.questoes.reduce(function (a, q) { return a + (q.reviewCount || 0); }, 0) >= 20; } }, { id: 'b8', icon: '🔥', label: 'Em Chamas', desc: '3 dias', check: function () { return calcStreak() >= 3; } }, { id: 'b9', icon: '💥', label: 'Imparável', desc: '7 dias', check: function () { return calcStreak() >= 7; } }, { id: 'b10', icon: '⏱️', label: 'Maratonista', desc: '10h', check: function (s) { return s.sessions.reduce(function (a, x) { return a + x.duration; }, 0) >= 36000; } }, { id: 'b11', icon: '📥', label: 'Importador', desc: 'Importou edital', check: function (s) { return s.issues.some(function (i) { return i.subtopicos && i.subtopicos.length > 0; }); } }, { id: 'b12', icon: '🏃', label: 'Planejador', desc: '3 sprints', check: function (s) { return s.sprints.length >= 3; } }];
+function renderGamificacao() { var xp = calcXP(), lv = xpToLevel(xp), streak = calcStreak(), pct = Math.round(lv.current / lv.next * 100), doneBadges = BADGES.filter(function (b) { return b.check(state); }), todoBadges = BADGES.filter(function (b) { return !b.check(state); }); document.getElementById('gamificacao-content').innerHTML = '<div style="max-width:640px;margin:0 auto"><div style="background:linear-gradient(135deg,#0052cc,#403294);border-radius:var(--radius-lg);padding:20px;color:#fff;margin-bottom:16px"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><div><div style="font-size:11px;opacity:.8">Nível</div><div style="font-size:42px;font-weight:700;line-height:1">⭐ ' + lv.level + '</div></div><div style="text-align:right"><div style="font-size:11px;opacity:.8">XP</div><div style="font-size:28px;font-weight:700">' + xp + '</div><div style="font-size:11px;opacity:.7">' + lv.current + '/' + lv.next + '</div></div></div><div style="height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden"><div style="height:8px;background:#fff;border-radius:4px;width:' + pct + '%"></div></div><div style="display:flex;gap:20px;margin-top:14px;flex-wrap:wrap"><div style="text-align:center"><div style="font-size:20px;font-weight:700">🔥 ' + streak + '</div><div style="font-size:10px;opacity:.8">Streak</div></div><div style="text-align:center"><div style="font-size:20px;font-weight:700">📋 ' + state.issues.filter(function (i) { return i.status === 'done'; }).length + '</div><div style="font-size:10px;opacity:.8">Concluídos</div></div><div style="text-align:center"><div style="font-size:20px;font-weight:700">⏱️ ' + (state.sessions.reduce(function (a, s) { return a + s.duration; }, 0) / 3600).toFixed(1) + 'h</div><div style="font-size:10px;opacity:.8">Estudadas</div></div></div></div><h2 style="margin-bottom:10px">🏅 Conquistas (' + doneBadges.length + '/' + BADGES.length + ')</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:20px">' + doneBadges.map(function (b) { return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px;display:flex;align-items:center;gap:10px"><span style="font-size:28px">' + b.icon + '</span><div><div style="font-size:13px;font-weight:600">' + b.label + '</div><div style="font-size:11px;color:var(--text2)">' + b.desc + '</div></div></div>'; }).join('') + (doneBadges.length === 0 ? '<div style="color:var(--text3);font-size:13px;padding:12px">Nenhuma ainda.</div>' : '') + '</div><h2 style="margin-bottom:10px">🔒 Próximas</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">' + todoBadges.map(function (b) { return '<div style="background:var(--bg3);border:1px dashed var(--border2);border-radius:var(--radius-lg);padding:12px;display:flex;align-items:center;gap:10px;opacity:.6"><span style="font-size:28px;filter:grayscale(1)">' + b.icon + '</span><div><div style="font-size:13px;font-weight:600">' + b.label + '</div><div style="font-size:11px;color:var(--text2)">' + b.desc + '</div></div></div>'; }).join('') + '</div></div>'; }
+function renderIntercalacao() { var wrap = document.getElementById('intercalacao-content'), ativas = state.issues.filter(function (i) { return i.status === 'backlog' || i.status === 'studying'; }), materias = Array.from(new Set(ativas.map(function (i) { return i.materia; }))); if (ativas.length === 0) { wrap.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text2)">🔀 Nenhum tópico disponível.</div>'; return; } var now = Date.now(), sprintAtiva = state.sprints.find(function (sp) { var start = new Date(sp.inicio).getTime(), end = new Date(sp.fim).getTime() + 86400000; return now >= start && now <= end; }); function issueScore(iss) { var peso = getPeso(iss.materia), sprintBonus = (sprintAtiva && iss.sprintId === sprintAtiva.id) ? 2 : 1, prog = (iss.prog || 0) + 1; return (peso * sprintBonus) / prog; } var sorted = ativas.slice().sort(function (a, b) { return issueScore(b) - issueScore(a); }); var plan = [], attempts = 0; while (plan.length < 7 && attempts < sorted.length * 3) { attempts++; for (var i = 0; i < sorted.length && plan.length < 7; i++) { var iss = sorted[i], lastMat = plan.length > 0 ? plan[plan.length - 1].issue.materia : null; if (iss.materia === lastMat) continue; plan.push({ issue: iss, score: issueScore(iss) }); } } if (plan.length < Math.min(7, ativas.length)) { sorted.forEach(function (iss) { if (plan.length >= 7) return; if (!plan.find(function (p) { return p.issue.id === iss.id; })) plan.push({ issue: iss, score: issueScore(iss) }); }); } var dias = ['Hoje', 'Amanhã', 'Depois de amanhã', 'Em 3 dias', 'Em 4 dias', 'Em 5 dias', 'Em 6 dias']; wrap.innerHTML = '<div style="max-width:720px;margin:0 auto"><div class="info-box">🔀 <b>Plano de intercalação</b>' + (sprintAtiva ? ' · 🏃 Sprint: ' + sprintAtiva.nome : ' · ⚠️ Sem sprint ativa.') + '</div><h2 style="margin-bottom:12px">📅 Próximos ' + plan.length + ' dias</h2><div style="display:flex;flex-direction:column;gap:8px">' + plan.map(function (p, i) { var mi = matInfo(p.issue.materia), secs = sessionSecs(p.issue.id), h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), isSprintAtiva = sprintAtiva && p.issue.sprintId === sprintAtiva.id, peso = getPeso(p.issue.materia); return '<div style="background:var(--bg2);border:1px solid ' + (isSprintAtiva ? 'var(--green)' : 'var(--border)') + ';border-radius:var(--radius-lg);padding:12px;display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:50%;background:' + (i === 0 ? 'var(--blue)' : 'var(--bg3)') + ';color:' + (i === 0 ? '#fff' : 'var(--text2)') + ';display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">' + (i + 1) + '</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">' + matTag(p.issue.materia) + '<span style="font-size:11px;color:var(--text2);font-weight:600">' + (dias[i] || 'Em breve') + '</span>' + (isSprintAtiva ? '<span style="font-size:10px;background:var(--green-bg);color:var(--green-text);padding:1px 6px;border-radius:3px;font-weight:700">🏃 Sprint</span>' : '') + weightLabel(peso) + '</div><div style="font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + p.issue.topico + '</div><div style="font-size:11px;color:var(--text3);margin-top:2px">⏱️ ' + h + 'h' + m + 'm · 📈 ' + (p.issue.prog || 0) + '%</div></div><div style="display:flex;gap:4px;flex-shrink:0"><button class="plan-timer-btn" data-issid="' + p.issue.id + '" style="font-size:13px;padding:4px 8px">▶️</button><button class="plan-detail-btn" data-issid="' + p.issue.id + '" style="font-size:13px;padding:4px 8px">👁️</button></div></div>'; }).join('') + '</div></div>'; wrap.querySelectorAll('.plan-timer-btn').forEach(function (btn) { btn.addEventListener('click', function () { selectTimer(btn.dataset.issid); showView('kanban'); }); }); wrap.querySelectorAll('.plan-detail-btn').forEach(function (btn) { btn.addEventListener('click', function () { showView('kanban'); setTimeout(function () { openCardDetail(btn.dataset.issid); }, 150); }); }); }
+
+function openBlurting(issueId) { _blurtIssueId = issueId; var iss = state.issues.find(function (i) { return i.id === issueId; }); document.getElementById('blurt-topic-name').textContent = iss ? iss.topico : ''; document.getElementById('blurt-phase-label').textContent = 'Fase 1 — Escrita livre'; document.getElementById('blurt-text').value = ''; document.getElementById('blurt-phase-write').style.display = 'block'; document.getElementById('blurt-phase-result').style.display = 'none'; document.getElementById('btn-start-blurting').style.display = 'inline-block'; document.getElementById('btn-finish-blurting').style.display = 'none'; _blurtSecsLeft = +document.getElementById('blurt-duration').value; updateBlurtTimer(); openModal('modal-blurting'); }
+function startBlurting() { _blurtSecsLeft = +document.getElementById('blurt-duration').value; document.getElementById('btn-start-blurting').style.display = 'none'; document.getElementById('btn-finish-blurting').style.display = 'inline-block'; document.getElementById('blurt-text').focus(); _blurtInterval = setInterval(function () { _blurtSecsLeft--; updateBlurtTimer(); if (_blurtSecsLeft <= 0) { clearInterval(_blurtInterval); finishBlurting(); } }, 1000); }
+function updateBlurtTimer() { var m = String(Math.floor(_blurtSecsLeft / 60)).padStart(2, '0'), s = String(_blurtSecsLeft % 60).padStart(2, '0'); var el = document.getElementById('blurt-timer'); el.textContent = m + ':' + s; el.style.color = _blurtSecsLeft <= 30 ? 'var(--red-text)' : 'var(--blue)'; }
+function finishBlurting() { clearInterval(_blurtInterval); var iss = state.issues.find(function (i) { return i.id === _blurtIssueId; }), text = document.getElementById('blurt-text').value.toLowerCase(); document.getElementById('blurt-phase-write').style.display = 'none'; document.getElementById('blurt-phase-result').style.display = 'block'; document.getElementById('blurt-answer-review').textContent = document.getElementById('blurt-text').value; var subs = iss && iss.subtopicos && iss.subtopicos.length ? iss.subtopicos : [], hit = 0, compHTML = ''; if (subs.length) { subs.forEach(function (s) { var kw = s.texto.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 4; }), matched = kw.length ? kw.filter(function (w) { return text.includes(w); }).length / kw.length : 0, ok = matched >= 0.4; if (ok) hit++; compHTML += '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;background:' + (ok ? 'var(--green-bg)' : 'var(--red-bg)') + '"><span>' + (ok ? '✅' : '❌') + '</span><span>' + s.num + ' ' + s.texto + '</span></div>'; }); var pct = Math.round(hit / subs.length * 100); document.getElementById('blurt-score').textContent = pct + '%'; document.getElementById('blurt-score').style.color = pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber-text)' : 'var(--red-text)'; document.getElementById('blurt-missed').textContent = subs.length - hit; } else { var wc = text.split(/\s+/).filter(Boolean).length; document.getElementById('blurt-score').textContent = Math.min(100, Math.round(wc / 50 * 100)) + '%'; document.getElementById('blurt-missed').textContent = '—'; compHTML = '<div style="padding:16px;text-align:center;color:var(--text2);font-size:13px">' + wc + ' palavras escritas.</div>'; } document.getElementById('blurt-comparison').innerHTML = compHTML; if (iss) { if (!iss.blurtingSessions) iss.blurtingSessions = []; iss.blurtingSessions.push({ date: Date.now(), score: document.getElementById('blurt-score').textContent }); save(); } }
+function retryBlurting() { document.getElementById('blurt-phase-write').style.display = 'block'; document.getElementById('blurt-phase-result').style.display = 'none'; document.getElementById('blurt-text').value = ''; document.getElementById('btn-start-blurting').style.display = 'inline-block'; document.getElementById('btn-finish-blurting').style.display = 'none'; _blurtSecsLeft = +document.getElementById('blurt-duration').value; updateBlurtTimer(); }
+function closeBlurting() { clearInterval(_blurtInterval); closeModal('modal-blurting'); }
+
+var FEYNMAN_STEPS = ['Explicar', 'Gaps', 'Simplificar', 'Revisar'];
+function openFeynman(issueId) { _feynmanIssueId = issueId; var iss = state.issues.find(function (i) { return i.id === issueId; }); document.getElementById('feynman-topic-name').textContent = iss ? iss.topico : ''; ['feynman-explain', 'feynman-gaps', 'feynman-simplify', 'feynman-learnings'].forEach(function (id) { document.getElementById(id).value = ''; }); feynmanStep(1); openModal('modal-feynman'); }
+function feynmanStep(step) { [1, 2, 3, 4].forEach(function (s) { document.getElementById('feynman-step-' + s).style.display = s === step ? 'block' : 'none'; }); document.getElementById('feynman-steps-bar').innerHTML = FEYNMAN_STEPS.map(function (label, i) { var n = i + 1, active = n === step, done = n < step; return '<div style="flex:1;text-align:center;padding:6px 4px;border-radius:var(--radius);font-size:11px;font-weight:600;background:' + (active ? 'var(--blue)' : done ? 'var(--green-bg)' : 'var(--bg3)') + ';color:' + (active ? '#fff' : done ? 'var(--green-text)' : 'var(--text3)') + ';border:1px solid ' + (active ? 'var(--blue)' : done ? 'var(--green)' : 'var(--border)') + '">' + (done ? '✓ ' : '') + n + '. ' + label + '</div>'; }).join('<div style="width:6px;flex-shrink:0;align-self:center;height:1px;background:var(--border)"></div>'); if (step === 2) document.getElementById('feynman-explain-review').textContent = document.getElementById('feynman-explain').value; if (step === 3) document.getElementById('feynman-gaps-review').textContent = document.getElementById('feynman-gaps').value || '(não identificados)'; if (step === 4) { document.getElementById('feynman-simplify-review').textContent = document.getElementById('feynman-simplify').value; var iss = state.issues.find(function (i) { return i.id === _feynmanIssueId; }), subs = iss && iss.subtopicos && iss.subtopicos.length ? iss.subtopicos : []; document.getElementById('feynman-subtopicos-review').innerHTML = subs.length ? subs.map(function (s) { return '<div style="padding:6px 10px;border-bottom:1px solid var(--border);font-size:11px"><b>' + s.num + '</b> ' + s.texto + '</div>'; }).join('') : '<div style="padding:12px;color:var(--text3);font-size:12px">Sem subtópicos.</div>'; } }
+function finishFeynman() { var iss = state.issues.find(function (i) { return i.id === _feynmanIssueId; }), learnings = document.getElementById('feynman-learnings').value.trim(); if (iss) { if (!iss.feynmanSessions) iss.feynmanSessions = []; iss.feynmanSessions.push({ date: Date.now(), learnings: learnings }); if (learnings) { iss.notas = ((iss.notas || '').trim()) + '\n\n🎓 Feynman (' + new Date().toLocaleDateString('pt-BR') + '): ' + learnings; } save(); } closeModal('modal-feynman'); if (iss) openCardDetail(iss.id); }
+
+function openElaboracao(issueId) { _elaboracaoIssueId = issueId; var iss = state.issues.find(function (i) { return i.id === issueId; }); if (!iss) return; document.getElementById('elaboracao-topic').innerHTML = 'Tópico: <span style="color:var(--text)">' + iss.topico + ' — ' + iss.materia + '</span>'; document.getElementById('elaboracao-loading').style.display = 'block'; document.getElementById('elaboracao-perguntas').style.display = 'none'; document.getElementById('elaboracao-resposta-wrap').style.display = 'none'; document.getElementById('elaboracao-resposta').value = ''; openModal('modal-elaboracao'); var subs = iss.subtopicos && iss.subtopicos.length ? iss.subtopicos.map(function (s) { return s.num + ' ' + s.texto; }).join('; ') : ''; var prompt = 'Você é tutor de concursos fiscais. O estudante estuda "' + iss.topico + '" — "' + iss.materia + '".' + (subs ? ' Subtópicos: ' + subs + '.' : '') + ' Gere 5 perguntas de elaboração profunda. Responda APENAS em JSON: {"perguntas":["p1","p2","p3","p4","p5"]}'; fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] }) }).then(function (r) { return r.json(); }).then(function (data) { var text = data.content.map(function (c) { return c.text || ''; }).join(''); var parsed = JSON.parse(text.replace(/```json|```/g, '').trim()); document.getElementById('elaboracao-loading').style.display = 'none'; document.getElementById('elaboracao-perguntas').style.display = 'block'; document.getElementById('elaboracao-resposta-wrap').style.display = 'block'; document.getElementById('elaboracao-perguntas').innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">' + (parsed.perguntas || []).map(function (p, i) { return '<div style="background:var(--blue-bg);border-left:3px solid var(--blue);padding:10px 12px;font-size:13px;line-height:1.6"><b style="color:var(--blue-text)">' + (i + 1) + '.</b> ' + p + '</div>'; }).join('') + '</div>'; }).catch(function () { document.getElementById('elaboracao-loading').style.display = 'none'; document.getElementById('elaboracao-perguntas').style.display = 'block'; document.getElementById('elaboracao-perguntas').innerHTML = '<div style="color:var(--red-text);padding:12px">❌ Erro ao gerar perguntas.</div>'; }); }
+function salvarElaboracao() { var iss = state.issues.find(function (i) { return i.id === _elaboracaoIssueId; }), resp = document.getElementById('elaboracao-resposta').value.trim(); if (iss && resp) { if (!iss.elaboracaoSessions) iss.elaboracaoSessions = []; iss.elaboracaoSessions.push({ date: Date.now(), resposta: resp }); iss.notas = ((iss.notas || '').trim()) + '\n\n✨ Elaboração (' + new Date().toLocaleDateString('pt-BR') + '): ' + resp; save(); } closeModal('modal-elaboracao'); }
+
+var ANKI_URL = 'http://localhost:8765', ANKI_DECK = 'Study Tracker';
+function ankiRequest(action, params) { return fetch(ANKI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action, version: 6, params: params || {} }) }).then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d.result; }); }
+function sendToAnki(issueId) { var iss = state.issues.find(function (i) { return i.id === issueId; }); if (!iss) return; showToast('⏳ Enviando para o Anki...', 'info', 0); ankiRequest('deckNames').then(function (decks) { if (!decks.includes(ANKI_DECK)) return ankiRequest('createDeck', { deck: ANKI_DECK }); }).then(function () { return ankiRequest('modelNames'); }).then(function (models) { var m = models.find(function (m) { return m === 'Básico'; }) || models.find(function (m) { return m === 'Basic'; }) || models[0]; return ankiRequest('modelFieldNames', { modelName: m }).then(function (fields) { var fo = {}; fo[fields[0]] = '<b>' + iss.topico + '</b><br>' + iss.materia; fo[fields[1]] = iss.linkTec ? '<a href="' + iss.linkTec + '">📝 TECConcursos</a>' : 'Sem link'; return ankiRequest('addNote', { note: { deckName: ANKI_DECK, modelName: m, fields: fo, tags: ['study-tracker', iss.materia.replace(/\s+/g, '-')], options: { allowDuplicate: false, duplicateScope: 'deck' } } }); }); }).then(function (noteId) { iss.ankiNoteId = noteId; iss.ankiSentAt = Date.now(); save(); showToast('✅ Card criado no Anki!', 'success'); }).catch(function (e) { var msg = e.message || 'Erro'; if (msg.includes('fetch') || msg.includes('Network')) msg = 'Anki não está aberto ou AnkiConnect não instalado.'; else if (msg.includes('duplicate')) { showToast('ℹ️ Card já existe no Anki.', 'info'); return; } showToast('❌ Anki: ' + msg, 'error'); }); }
+
+function detectMateria(titulo) { var t = titulo.toUpperCase(), scores = MAT_LIST.map(function (m) { var mi = MATERIAS[m]; if (t.includes(mi.abbr)) return { m: m, s: 100 }; var words = m.toUpperCase().split(/\s+/).filter(function (w) { return w.length > 3; }); return { m: m, s: words.filter(function (w) { return t.includes(w); }).length / (words.length || 1) }; }); scores.sort(function (a, b) { return b.s - a.s; }); return scores[0].s > 0 ? scores[0].m : 'Outra'; }
+function parseEdital(texto) { var result = [], blocoRe = /([A-ZÁÀÂÃÉÊÍÓÔÕÚÜÇ][A-ZÁÀÂÃÉÊÍÓÔÕÚÜÇ\s\-\/,\.]{4,}?):\s*([\s\S]*?)(?=(?:[A-ZÁÀÂÃÉÊÍÓÔÕÚÜÇ][A-ZÁÀÂÃÉÊÍÓÔÕÚÜÇ\s\-\/,\.]{4,}?):|$)/g, blocos = [], m; while ((m = blocoRe.exec(texto)) !== null) blocos.push({ titulo: m[1].trim(), conteudo: m[2].trim() }); if (!blocos.length) blocos.push({ titulo: '', conteudo: texto.trim() }); blocos.forEach(function (b) { var materia = b.titulo ? detectMateria(b.titulo) : 'Outra', tituloMateria = b.titulo || 'Sem título', itemRe = /(\d+(?:\.\d+)*)\s+([A-ZÁÀÂÃÉÊÍÓÔÕÚÜÇ][^]*?)(?=\d+(?:\.\d+)*\s+[A-ZÁÀÂÃÉÊÍÓÔÕÚÜÇ]|$)/g, allItems = [], t; while ((t = itemRe.exec(b.conteudo)) !== null) { var num = t[1].trim(), texto2 = t[2].replace(/[\.\s]+$/, '').trim(); if (!texto2) continue; allItems.push({ num: num, texto: texto2, isTop: !num.includes('.') }); } var current = null; allItems.forEach(function (it) { if (it.isTop) { if (current) result.push(Object.assign({}, current, { materia: materia, tituloMateria: tituloMateria })); current = { num: it.num, titulo: it.texto, subtopicos: [] }; } else if (current) current.subtopicos.push({ num: it.num, texto: it.texto }); }); if (current) result.push(Object.assign({}, current, { materia: materia, tituloMateria: tituloMateria })); }); return result; }
+function previewImport() { var texto = document.getElementById('imp-texto').value.trim(); if (!texto) return; _importItems = parseEdital(texto); var prev = document.getElementById('imp-preview'), list = document.getElementById('imp-list'); if (!_importItems.length) { list.innerHTML = '<div style="padding:16px;color:var(--text2);text-align:center">Nenhum tópico detectado.</div>'; prev.style.display = 'block'; return; } var byMat = {}; _importItems.forEach(function (it) { if (!byMat[it.materia]) byMat[it.materia] = { titulo: it.tituloMateria, items: [] }; byMat[it.materia].items.push(it); }); var total = _importItems.length, mats = Object.keys(byMat).length; document.getElementById('imp-summary').textContent = total + ' issue' + (total !== 1 ? 's' : '') + ' em ' + mats + ' matéria' + (mats !== 1 ? 's' : ''); document.getElementById('imp-confirm-btn').textContent = '✅ Criar ' + total + ' issues'; list.innerHTML = Object.entries(byMat).map(function (entry) { var mat = entry[0], info = entry[1]; return '<div style="padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:8px;position:sticky;top:0">' + matTag(mat) + '<span style="font-size:12px;font-weight:600">' + info.titulo + '</span><span style="font-size:11px;color:var(--text3);margin-left:auto">' + info.items.length + '</span></div>' + info.items.map(function (it) { return '<div style="padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg2)"><span style="font-size:11px;font-weight:700;color:var(--blue);margin-right:8px">' + it.num + '</span><span style="font-size:13px;font-weight:600">' + it.titulo + '</span>' + (it.subtopicos.length ? ' <span style="font-size:10px;color:var(--text3)">' + it.subtopicos.length + ' sub</span>' : '') + '</div>'; }).join(''); }).join(''); prev.style.display = 'block'; }
+function confirmImport() { if (!_importItems.length) return; var curso = document.getElementById('imp-curso').value, sprintId = document.getElementById('imp-sprint').value || null, prio = document.getElementById('imp-prio').value, aulaByMat = {}; _importItems.forEach(function (it) { if (!aulaByMat[it.materia]) aulaByMat[it.materia] = 0; aulaByMat[it.materia]++; var aulaNum = String(aulaByMat[it.materia]).padStart(2, '0'); state.issues.push({ id: 'i' + state.nextId++, num: state.issueCounter++, created: Date.now(), materia: it.materia, topico: it.num + ' ' + it.titulo, titulo: it.num + ' ' + it.titulo + ' — ' + it.materia, material: 'Vídeo', curso: curso, aula: 'Aula ' + aulaNum, sprintId: sprintId, prio: prio, prog: 0, linkMaterial: '', linkTec: '', notas: '', subtopicos: it.subtopicos, subDone: {}, status: 'backlog' }); }); save(); closeModal('modal-import'); showView('kanban'); renderKanban(); document.getElementById('imp-texto').value = ''; document.getElementById('imp-preview').style.display = 'none'; _importItems = []; }
+
+function bindEvents() {
+  document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+  document.getElementById('btn-backup').addEventListener('click', exportBackup);
+  document.getElementById('inp-restore').addEventListener('change', importBackup);
+  document.getElementById('btn-import-edital').addEventListener('click', function () { openModal('modal-import'); });
+  document.getElementById('btn-novo-topico').addEventListener('click', function () { openNewIssue(); });
+  VIEW_IDS.forEach(function (id) { document.getElementById('nav-' + id).addEventListener('click', function () { showView(id); }); });
+  document.getElementById('btn-revisar-agora').addEventListener('click', function () { showView('flashcards'); });
+  document.getElementById('btn-fechar-banner').addEventListener('click', function () { document.getElementById('review-banner').style.display = 'none'; });
+  document.getElementById('strip-btn').addEventListener('click', toggleTimer);
+  document.getElementById('fil-search').addEventListener('input', applyFilters);
+  ['fil-materia', 'fil-curso', 'fil-sprint', 'fil-prio'].forEach(function (id) { document.getElementById(id).addEventListener('change', applyFilters); });
+  document.getElementById('btn-limpar-filtros').addEventListener('click', clearFilters);
+  ['default', 'prio', 'prog', 'horas', 'criado'].forEach(function (mode) { document.getElementById('sort-' + mode).addEventListener('click', function () { setSort(mode); }); });
+  document.getElementById('edital-search').addEventListener('input', renderEdital);
+  document.getElementById('edital-mat').addEventListener('change', renderEdital);
+  document.getElementById('btn-close-issue').addEventListener('click', function () { closeModal('modal-issue'); });
+  document.getElementById('btn-cancel-issue').addEventListener('click', function () { closeModal('modal-issue'); });
+  document.getElementById('btn-save-issue').addEventListener('click', saveIssue);
+  document.getElementById('btn-add-sub').addEventListener('click', addSubtopicoManual);
+  document.getElementById('f-prog').addEventListener('input', function () { document.getElementById('f-prog-val').textContent = this.value + '%'; });
+  document.getElementById('f-status-select').addEventListener('change', function () { document.getElementById('f-status').value = this.value; });
+  document.getElementById('btn-close-sprint').addEventListener('click', function () { closeModal('modal-sprint'); });
+  document.getElementById('btn-cancel-sprint').addEventListener('click', function () { closeModal('modal-sprint'); });
+  document.getElementById('btn-save-sprint').addEventListener('click', saveSprint);
+  document.getElementById('btn-nova-sprint').addEventListener('click', openNewSprint);
+  document.getElementById('btn-close-questao').addEventListener('click', function () { closeModal('modal-questao'); });
+  document.getElementById('btn-cancel-questao').addEventListener('click', function () { closeModal('modal-questao'); });
+  document.getElementById('btn-save-questao').addEventListener('click', saveQuestao);
+  document.getElementById('btn-nova-questao').addEventListener('click', openNewQuestao);
+  document.getElementById('q-materia').addEventListener('change', updateIssueOptions);
+  document.getElementById('q-issue').addEventListener('change', updateIssuePreview);
+  document.getElementById('btn-close-card').addEventListener('click', function () { closeModal('modal-card'); });
+  document.getElementById('btn-close-sessao').addEventListener('click', function () { closeModal('modal-sessao'); });
+  document.getElementById('btn-cancel-sessao').addEventListener('click', function () { closeModal('modal-sessao'); });
+  document.getElementById('btn-save-sessao').addEventListener('click', salvarSessao);
+  ['sess-data', 'sess-inicio', 'sess-fim'].forEach(function (id) { document.getElementById(id).addEventListener('input', calcSessaoDuracao); });
+  document.getElementById('btn-close-elaboracao').addEventListener('click', function () { closeModal('modal-elaboracao'); });
+  document.getElementById('btn-close-elaboracao2').addEventListener('click', function () { closeModal('modal-elaboracao'); });
+  document.getElementById('btn-save-elaboracao').addEventListener('click', salvarElaboracao);
+  document.getElementById('btn-close-blurting').addEventListener('click', closeBlurting);
+  document.getElementById('btn-cancel-blurting').addEventListener('click', closeBlurting);
+  document.getElementById('btn-start-blurting').addEventListener('click', startBlurting);
+  document.getElementById('btn-finish-blurting').addEventListener('click', finishBlurting);
+  document.getElementById('btn-close-blurting2').addEventListener('click', closeBlurting);
+  document.getElementById('btn-retry-blurting').addEventListener('click', retryBlurting);
+  document.getElementById('btn-save-blurting').addEventListener('click', closeBlurting);
+  document.getElementById('btn-close-feynman').addEventListener('click', function () { closeModal('modal-feynman'); });
+  document.getElementById('btn-cancel-feynman').addEventListener('click', function () { closeModal('modal-feynman'); });
+  document.getElementById('btn-feynman-2').addEventListener('click', function () { feynmanStep(2); });
+  document.getElementById('btn-feynman-1b').addEventListener('click', function () { feynmanStep(1); });
+  document.getElementById('btn-feynman-3').addEventListener('click', function () { feynmanStep(3); });
+  document.getElementById('btn-feynman-2b').addEventListener('click', function () { feynmanStep(2); });
+  document.getElementById('btn-feynman-4').addEventListener('click', function () { feynmanStep(4); });
+  document.getElementById('btn-feynman-3b').addEventListener('click', function () { feynmanStep(3); });
+  document.getElementById('btn-finish-feynman').addEventListener('click', finishFeynman);
+  document.getElementById('btn-close-import').addEventListener('click', function () { closeModal('modal-import'); });
+  document.getElementById('btn-cancel-import').addEventListener('click', function () { closeModal('modal-import'); });
+  document.getElementById('btn-preview-import').addEventListener('click', previewImport);
+  document.getElementById('imp-confirm-btn').addEventListener('click', confirmImport);
+  document.getElementById('btn-close-materia').addEventListener('click', function () { closeModal('modal-materia'); });
+  document.getElementById('cfg-tab-btn-pesos').addEventListener('click', function () { switchCfgTab('pesos'); });
+  document.getElementById('cfg-tab-btn-cores').addEventListener('click', function () { switchCfgTab('cores'); });
+  document.getElementById('cfg-tab-btn-lotes').addEventListener('click', function () { switchCfgTab('lotes'); });
+  document.getElementById('btn-save-pesos').addEventListener('click', saveConfig);
+  document.getElementById('btn-reset-pesos').addEventListener('click', resetConfig);
+  document.getElementById('btn-save-meta').addEventListener('click', saveMetaDiaria);
+  document.getElementById('btn-save-cores').addEventListener('click', saveCores);
+  document.getElementById('btn-reset-cores').addEventListener('click', resetCores);
+  document.getElementById('btn-aplicar-troca').addEventListener('click', aplicarTrocaMateria);
+  document.getElementById('btn-aplicar-exclusao').addEventListener('click', aplicarExclusao);
+  document.getElementById('lote-de').addEventListener('change', renderLoteIssues);
+  document.getElementById('del-mat').addEventListener('change', renderDeleteIssues);
+  document.getElementById('del-status').addEventListener('change', renderDeleteIssues);
+  document.getElementById('del-search').addEventListener('input', renderDeleteIssues);
+  document.getElementById('lote-select-all').addEventListener('change', function () { document.querySelectorAll('.lote-chk').forEach(function (c) { c.checked = this.checked; }.bind(this)); });
+  document.getElementById('del-select-all').addEventListener('change', function () { document.querySelectorAll('.del-chk').forEach(function (c) { c.checked = this.checked; }.bind(this)); });
+  document.querySelectorAll('.modal-bg').forEach(function (bg) { bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.add('hidden'); }); });
+}
+
+// ══════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════
+(async function boot() {
+  var restored = await tryRestoreSession();
+  if (!restored) {
+    document.getElementById('auth-screen').style.display = 'flex';
+  }
+  document.getElementById('login-password').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('login-email').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+})();
+</script>
+</body>
+</html>
